@@ -1,5 +1,5 @@
 ---
-  name: Test Ubuntu Container Images
+name: Test Ubuntu Container Images
 
 "on":
   push:

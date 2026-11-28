@@ -8,6 +8,9 @@ if [[ "${RUNNER_IMAGE_CONTAINER_BUILD:-false}" == "true" ]]; then
         "WebServers:Apache"|"WebServers:Nginx")
             exec bash "$HELPER_SCRIPTS/invoke-tests-upstream.sh" "Container.WebServers" "$2"
             ;;
+        "Tools:Containers")
+            exec bash "$HELPER_SCRIPTS/invoke-tests-upstream.sh" "Container.Containers" "Container CLI"
+            ;;
         "Tools:Docker"|"Tools:Homebrew")
             exec bash "$HELPER_SCRIPTS/invoke-tests-upstream.sh" "Container.${2}" "${2} CLI"
             ;;

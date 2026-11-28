@@ -3,8 +3,6 @@ name: Test Ubuntu Container Images
 
 "on":
   push:
-    branches:
-      - main
     paths:
       - 'images/ubuntu-container/**'
       - 'images/ubuntu/toolsets/**'

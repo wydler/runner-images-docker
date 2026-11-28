@@ -5,6 +5,7 @@ The container build copies the Ubuntu image installers, helpers, tests, toolsets
 Container-specific replacements and Pester tests live under `scripts/installers/`, `scripts/helpers/`, and `scripts/tests/`. Docker overlays installer/helper replacements on the copied Ubuntu files. Container Pester tests replace only checks that need container-specific service startup, Docker or Podman runtime, or a non-root Homebrew user. Docker daemon and Podman runtime tests run in the privileged smoke test because nested container operations are not permitted during a Docker build.
 
 The apt installer overlay maps the virtual `netcat` package in the toolset to `netcat-traditional`, which provides the `netcat` command expected by the upstream apt test.
+For Ubuntu 22.04 amd64, the container build installs `iptables` before the upstream container-tools installer uses `dpkg` to install CNI plugins. The installer runs with its intended error handling so dependency failures stop the build.
 
 VM-only steps such as Azure-specific apt mock/mirror setup, systemd limit and snap configuration, VM cleanup, and post-build validation are intentionally not run in containers. A container-safe apt mirror configuration and service checks replace the relevant behavior without modifying upstream files.
 

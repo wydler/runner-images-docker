@@ -70,5 +70,7 @@ RUN --mount=type=secret,id=api_pat,required=false \
     && rm -f /etc/sudoers.d/imagebuilder \
     && rm -rf /tmp/ubuntu-toolsets /var/lib/apt/lists/*
 
+VOLUME ["/var/lib/docker", "/var/lib/containerd"]
+
 ENTRYPOINT ["/usr/local/sbin/runner-entrypoint"]
 CMD ["bash"]

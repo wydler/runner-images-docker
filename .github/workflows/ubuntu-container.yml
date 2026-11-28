@@ -21,6 +21,26 @@ name: Test Ubuntu Container Images
       - 'images/ubuntu/toolsets/**'
       - '.github/workflows/ubuntu-container.yml'
   workflow_dispatch:
+    inputs:
+      ubuntu-version:
+        description: Ubuntu version to build
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - '22.04'
+          - '24.04'
+          - '26.04'
+      arch:
+        description: Image architecture to build
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - amd64
+          - arm64
 
 permissions:
   contents: read
@@ -31,19 +51,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - ubuntu-version: '22.04'
-            arch: amd64
-          - ubuntu-version: '22.04'
-            arch: arm64
-          - ubuntu-version: '24.04'
-            arch: amd64
-          - ubuntu-version: '24.04'
-            arch: arm64
-          - ubuntu-version: '26.04'
-            arch: amd64
-          - ubuntu-version: '26.04'
-            arch: arm64
+        ubuntu-version: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.ubuntu-version != 'all' && format('["{0}"]', inputs.ubuntu-version) || '["22.04","24.04","26.04"]') }}
+        arch: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.arch != 'all' && format('["{0}"]', inputs.arch) || '["amd64","arm64"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

@@ -47,7 +47,7 @@ RUN --mount=type=secret,id=api_pat,required=false \
     && chmod 0440 /etc/sudoers.d/imagebuilder \
     && printf 'APT::Get::Assume-Yes "true";\n' > /etc/apt/apt.conf.d/90assumeyes \
     && apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl gnupg jq lsb-release sudo wget \
+    && apt-get install -y --no-install-recommends ca-certificates curl gnupg jq libicu-dev lsb-release sudo wget \
     && case "${UBUNTU_VERSION}" in \
          22.04) toolset_version=2204 ;; \
          24.04) toolset_version=2404 ;; \

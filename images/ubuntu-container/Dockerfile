@@ -39,7 +39,7 @@ COPY ubuntu-container/entrypoint.sh /usr/local/sbin/runner-entrypoint
 # The official Ubuntu base has no runner-image build environment; bootstrap only what the
 # existing Ubuntu installers need before handing off to their normal toolset-driven flow.
 RUN --mount=type=secret,id=api_pat,required=false \
-    mkdir -p /usr/local/share/runner-image /usr/sbin /etc/apt/apt.conf.d \
+    mkdir -p /usr/local/share/runner-image /usr/sbin /etc/apt/apt.conf.d /etc/sudoers.d \
     && printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
     && chmod +x /usr/sbin/policy-rc.d \
     && useradd --create-home --shell /bin/bash imagebuilder \

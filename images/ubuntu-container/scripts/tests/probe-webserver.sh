@@ -6,7 +6,10 @@ server="${1:?Specify apache or nginx}"
 case "$server" in
     apache)
         apache2ctl -t
+        # Apache's envvars reads optional variables before assigning their defaults.
+        set +u
         source /etc/apache2/envvars
+        set -u
         start_command=(apache2 -DFOREGROUND)
         url="http://127.0.0.1/"
         ;;

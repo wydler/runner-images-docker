@@ -91,6 +91,7 @@ docker run --rm --privileged \
         docker compose version
         docker buildx version
         INSTALLER_SCRIPT_FOLDER=/usr/local/share/runner-image pwsh -NoLogo -NoProfile -Command "Import-Module /imagegeneration/tests/Helpers.psm1; Invoke-PesterTests -TestFile Container.Docker -TestName 'Docker Runtime'"
+        INSTALLER_SCRIPT_FOLDER=/usr/local/share/runner-image pwsh -NoLogo -NoProfile -Command "Import-Module /imagegeneration/tests/Helpers.psm1; Invoke-PesterTests -TestFile Container.Containers -TestName 'Podman Runtime'"
     '
 
 echo "PASS: ${image_name}"

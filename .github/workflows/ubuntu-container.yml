@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   test-images:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     strategy:
       fail-fast: false
       matrix:

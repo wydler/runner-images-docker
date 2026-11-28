@@ -62,6 +62,18 @@ for script in "${build_scripts[@]}"; do
             bash /usr/local/lib/runner-image/configure-container-environment.sh
             source_environment
             ;;
+        install-container-tools.sh)
+            if [[ "${IMAGE_UBUNTU_VERSION}" == "22.04" && "${IMAGE_ARCH}" == "amd64" ]]; then
+                # The upstream CNI package is installed with dpkg, which does not resolve dependencies.
+                apt-get update
+                apt-get install -y --no-install-recommends iptables
+                echo "Running Ubuntu image installer: ${script}"
+                bash -e "${INSTALLER_SCRIPT_FOLDER}/${script}"
+                source_environment
+            else
+                run_shell_script "$script"
+            fi
+            ;;
         *.ps1)
             run_powershell_script "$script"
             ;;

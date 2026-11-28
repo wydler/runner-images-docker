@@ -397,3 +397,7 @@ launch.json
 
 # Ignore dynamic template
 images/*/*-temp.json
+
+# Generated Ubuntu container reports
+images/ubuntu-container/ubuntu-container-*-Readme.md
+images/ubuntu-container/ubuntu-container-*-Readme.json

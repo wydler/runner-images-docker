@@ -48,6 +48,26 @@ docker buildx build \
     --file "$script_dir/Dockerfile" \
     "$images_dir"
 
+image_size="$(docker image ls --format '{{.Size}}' "$image_name")"
+image_size_bytes="$(docker image inspect --format '{{.Size}}' "$image_name")"
+if [[ -z "$image_size" || -z "$image_size_bytes" ]]; then
+    echo "Could not determine the size of ${image_name}" >&2
+    exit 1
+fi
+
+echo "Built image size: ${image_size} (${image_size_bytes} bytes)"
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    {
+        echo "## Built Ubuntu container image"
+        echo
+        echo "| Image | Platform | Size | Bytes |"
+        echo "|---|---|---:|---:|"
+        printf '| `%s` | `%s` | %s | %s |\n' "$image_name" "$platform" "$image_size" "$image_size_bytes"
+        echo
+        echo "> Docker reports local image size from uncompressed layers; compressed registry size will differ."
+    } >> "$GITHUB_STEP_SUMMARY"
+fi
+
 echo "Validating the image and Docker-in-Docker runtime"
 docker run --rm --privileged \
     --platform "$platform" \

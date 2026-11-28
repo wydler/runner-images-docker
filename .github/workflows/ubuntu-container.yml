@@ -5,11 +5,19 @@ name: Test Ubuntu Container Images
   push:
     paths:
       - 'images/ubuntu-container/**'
+      - 'images/ubuntu/scripts/build/**'
+      - 'images/ubuntu/scripts/helpers/**'
+      - 'images/ubuntu/scripts/tests/**'
+      - 'images/ubuntu/templates/**'
       - 'images/ubuntu/toolsets/**'
       - '.github/workflows/ubuntu-container.yml'
   pull_request:
     paths:
       - 'images/ubuntu-container/**'
+      - 'images/ubuntu/scripts/build/**'
+      - 'images/ubuntu/scripts/helpers/**'
+      - 'images/ubuntu/scripts/tests/**'
+      - 'images/ubuntu/templates/**'
       - 'images/ubuntu/toolsets/**'
       - '.github/workflows/ubuntu-container.yml'
   workflow_dispatch:
@@ -45,4 +53,6 @@ jobs:
 
       - name: Build and test image
         working-directory: images
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash ./ubuntu-container/test.sh "${{ matrix.ubuntu-version }}" "${{ matrix.arch }}"

@@ -6,19 +6,23 @@ name: Test Ubuntu Container Images
     paths:
       - 'images/ubuntu-container/**'
       - 'images/ubuntu/scripts/build/**'
+      - 'images/ubuntu/scripts/docs-gen/**'
       - 'images/ubuntu/scripts/helpers/**'
       - 'images/ubuntu/scripts/tests/**'
       - 'images/ubuntu/templates/**'
       - 'images/ubuntu/toolsets/**'
+      - 'helpers/software-report-base/**'
       - '.github/workflows/ubuntu-container.yml'
   pull_request:
     paths:
       - 'images/ubuntu-container/**'
       - 'images/ubuntu/scripts/build/**'
+      - 'images/ubuntu/scripts/docs-gen/**'
       - 'images/ubuntu/scripts/helpers/**'
       - 'images/ubuntu/scripts/tests/**'
       - 'images/ubuntu/templates/**'
       - 'images/ubuntu/toolsets/**'
+      - 'helpers/software-report-base/**'
       - '.github/workflows/ubuntu-container.yml'
   workflow_dispatch:
     inputs:
@@ -65,3 +69,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash ./ubuntu-container/test.sh "${{ matrix.ubuntu-version }}" "${{ matrix.arch }}"
+
+      - name: Generate software report
+        env:
+          UBUNTU_VERSION: ${{ matrix.ubuntu-version }}
+          IMAGE_ARCH: ${{ matrix.arch }}
+        run: |
+          bash images/ubuntu-container/generate-software-report.sh \
+            "ubuntu-container:${UBUNTU_VERSION}-${IMAGE_ARCH}" \
+            "${GITHUB_WORKSPACE}/images/ubuntu-container"
+
+      - name: Upload software report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ubuntu-container-report-${{ matrix.ubuntu-version }}-${{ matrix.arch }}
+          path: |
+            images/ubuntu-container/ubuntu-container-${{ matrix.ubuntu-version }}-${{ matrix.arch }}-Readme.md
+            images/ubuntu-container/ubuntu-container-${{ matrix.ubuntu-version }}-${{ matrix.arch }}-Readme.json
+          if-no-files-found: error

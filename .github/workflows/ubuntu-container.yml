@@ -45,18 +45,6 @@ jobs:
           - ubuntu-version: '26.04'
             arch: arm64
     steps:
-      - name: Move Docker storage to /mnt
-        run: |
-          # The image is tens of GB; / has too little free space, /mnt has much more.
-          df -h / /mnt
-          sudo systemctl stop docker docker.socket containerd
-          sudo mkdir -p /mnt/docker /mnt/containerd /var/lib/docker /var/lib/containerd
-          sudo mount --bind /mnt/docker /var/lib/docker
-          sudo mount --bind /mnt/containerd /var/lib/containerd
-          sudo systemctl start containerd docker
-          docker info --format '{{.DockerRootDir}}'
-          df -h / /mnt /var/lib/docker
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0

@@ -33,16 +33,23 @@ images_dir="$(cd "$script_dir/.." && pwd)"
 platform="linux/${image_arch}"
 
 echo "Building ${image_name} for ${platform} on Ubuntu ${ubuntu_version}"
+api_pat_args=()
+if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+    api_pat_args+=(--secret "id=api_pat,env=GITHUB_TOKEN")
+fi
+
 docker buildx build \
     --load \
+    --progress plain \
     --platform "$platform" \
     --build-arg "UBUNTU_VERSION=${ubuntu_version}" \
+    "${api_pat_args[@]}" \
     --tag "$image_name" \
     --file "$script_dir/Dockerfile" \
     "$images_dir"
 
-echo "Validating operating system, architecture, and selected toolset"
-docker run --rm \
+echo "Validating the image and Docker-in-Docker runtime"
+docker run --rm --privileged \
     --platform "$platform" \
     --env "EXPECTED_UBUNTU_VERSION=${ubuntu_version}" \
     --env "EXPECTED_ARCH=${image_arch}" \
@@ -52,6 +59,18 @@ docker run --rm \
         test "$VERSION_ID" = "$EXPECTED_UBUNTU_VERSION"
         test "$(dpkg --print-architecture)" = "$EXPECTED_ARCH"
         jq -e "type == \"object\"" /usr/local/share/runner-image/toolset.json >/dev/null
+        test -f /imagegeneration/imagedata.json
+        apache2 -v >/dev/null 2>&1
+        mysql --version >/dev/null
+        nginx -v >/dev/null 2>&1
+        psql --version >/dev/null
+        docker info >/dev/null
+        client_version=$(docker version --format "{{.Client.Version}}")
+        server_version=$(docker version --format "{{.Server.Version}}")
+        test "$client_version" = "$server_version"
+        docker compose version
+        docker buildx version
+        INSTALLER_SCRIPT_FOLDER=/usr/local/share/runner-image pwsh -NoLogo -NoProfile -Command "Import-Module /imagegeneration/tests/Helpers.psm1; Invoke-PesterTests -TestFile Container.Docker -TestName 'Docker Runtime'"
     '
 
 echo "PASS: ${image_name}"

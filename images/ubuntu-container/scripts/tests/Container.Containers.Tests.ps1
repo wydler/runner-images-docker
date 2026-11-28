@@ -27,8 +27,9 @@ Describe "Podman Runtime" {
     It "Podman info reports configured registries" {
         $result = Get-CommandResult "podman info"
         $result.ExitCode | Should -BeExactly 0
-        $result.Output | Should -OutputTextMatchingRegex "docker.io"
-        $result.Output | Should -OutputTextMatchingRegex "quay.io"
+        $output = $result.Output | Out-String
+        $output | Should -Match "docker\.io"
+        $output | Should -Match "quay\.io"
     }
 
     It "Podman creates and removes a bridge network" {

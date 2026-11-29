@@ -123,6 +123,7 @@ jobs:
             linux/amd64)
               IMAGE_ARCH="amd64"
               ;;
+
             linux/arm64)
               IMAGE_ARCH="arm64"
               ;;
@@ -135,11 +136,13 @@ jobs:
               arch_suffix_cs=""
               arch_suffix_title=""
               ;;
+
             arm64)
               arch_suffix="-arm64"
               arch_suffix_cs="-Arm64"
               arch_suffix_title=" Arm64"
               ;;
+
             *)
               echo "Unsupported architecture: ${IMAGE_ARCH}"
               exit 1
@@ -154,29 +157,30 @@ jobs:
                 echo "::error::Ubuntu version is required for ubuntu-container."
                 exit 1
               fi
+
               os_version="${UBUNTU_VERSION}"
               os_version_cs="${UBUNTU_VERSION}"
+
               app_readme_file="${OS}-${UBUNTU_VERSION}-${IMAGE_ARCH}-Readme.md"
               app_sw_report_file_name="${OS}-${UBUNTU_VERSION}-${IMAGE_ARCH}-Readme.json"
               app_working_dir="images/${OS}"
               ;;
+
             ubuntu-slim)
               os_version="slim"
               os_version_cs="Slim"
+
               app_readme_file="${OS}-Readme.md"
               app_sw_report_file_name="${OS}-Report.json"
               app_working_dir="images/${OS}"
               ;;
+
             *)
               echo "Unsupported OS: ${OS}"
               exit 1
               ;;
           esac
 
-          if [[ "${CONTAINER_REGISTRY}" != "docker.io" ]]; then
-            echo "::error::This release workflow supports Docker Hub only; set REGISTRY to docker.io."
-            exit 1
-          fi
 
           # Common values
           gh_release_title="${os_dist_cs} ${os_version_cs}${arch_suffix_title} (${version_full}) Image Update"

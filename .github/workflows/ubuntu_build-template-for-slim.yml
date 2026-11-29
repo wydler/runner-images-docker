@@ -100,6 +100,7 @@ jobs:
       gh_tag: ${{ needs.Trigger-CollectInformations.outputs.gh_tag }}
       gh_release_no: ${{ needs.Trigger-CollectInformations.outputs.gh_release_no }}
       gh_pr_commit_message: ${{ needs.Trigger-CollectInformations.outputs.gh_pr_commit_message }}
+      runner_label: ${{ needs.Trigger-CollectInformations.outputs.runner_label }}
       ubuntu_version: ${{ inputs.ubuntu-version }}
       architectures: ${{ needs.Trigger-CollectInformations.outputs.container_architectures }}
       app_working_dir: ${{ needs.Trigger-CollectInformations.outputs.app_working_dir }}

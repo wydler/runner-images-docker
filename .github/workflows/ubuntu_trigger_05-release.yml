@@ -23,9 +23,9 @@ name: Ubuntu - Trigger release
         required: false
         type: string
     secrets:
-      gh_app_rihc_id:
+      gh_app_rid_id:
         required: true
-      gh_app_rihc_pk:
+      gh_app_rid_private_key:
         required: true
 
 jobs:
@@ -38,8 +38,8 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: generate-token
         with:
-          client-id: ${{ secrets.gh_app_rihc_id }}
-          private-key: ${{ secrets.gh_app_rihc_pk }}
+          client-id: ${{ secrets.gh_app_rid_id }}
+          private-key: ${{ secrets.gh_app_rid_private_key }}
 
       - name: Download architecture-specific software reports
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

@@ -13,7 +13,10 @@ name: Ubuntu - Trigger release
       gh_release_body:
         required: true
         type: string
-      app_swrp_file_name:
+      app_sw_report_artifact_name:
+        required: true
+        type: string
+      app_sw_report_json_pattern:
         required: true
         type: string
       app_sw_sbom_file_name:
@@ -38,10 +41,11 @@ jobs:
           client-id: ${{ secrets.gh_app_rihc_id }}
           private-key: ${{ secrets.gh_app_rihc_pk }}
 
-      - name: Download file ${{ inputs.app_swrp_file_name }} from artifact
+      - name: Download architecture-specific software reports
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ${{ inputs.app_swrp_file_name }}
+          name: ${{ inputs.app_sw_report_artifact_name }}
+          path: .
 
       - name: Download file ${{ inputs.app_sw_sbom_file_name }} from artifact
         if: ${{ inputs.app_sw_sbom_file_name != '' }}
@@ -59,7 +63,7 @@ jobs:
           draft: false
           prerelease: false
           artifacts: |
-            ${{ inputs.app_swrp_file_name }}
+            ${{ inputs.app_sw_report_json_pattern }}
             ${{ inputs.app_sw_sbom_file_name }}
 
       - name: Delete all artifacts associated with the run
@@ -67,6 +71,6 @@ jobs:
         uses: geekyeggo/delete-artifact@176a747ab7e287e3ff4787bf8a148716375ca118 # v6.0.0
         with:
           name: |
-            ${{ inputs.app_swrp_file_name }}
+            ${{ inputs.app_sw_report_artifact_name }}
             ${{ inputs.app_sw_sbom_file_name }}
 

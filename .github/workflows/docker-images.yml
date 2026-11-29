@@ -109,8 +109,8 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
         id: generate-token
         with:
-          client-id: ${{ secrets.GH_APP_RIHC_ID }}
-          private-key: ${{ secrets.GH_APP_RIHC_PRIVATE_KEY }}
+          client-id: ${{ secrets.GH_APP_RID_ID }}
+          private-key: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
 
       - name: Run Ubuntu Slim tests
         working-directory: images/ubuntu-slim
@@ -149,8 +149,8 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
         id: generate-token
         with:
-          client-id: ${{ secrets.GH_APP_RIHC_ID }}
-          private-key: ${{ secrets.GH_APP_RIHC_PRIVATE_KEY }}
+          client-id: ${{ secrets.GH_APP_RID_ID }}
+          private-key: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
 
       - name: Build and test Ubuntu container
         working-directory: images

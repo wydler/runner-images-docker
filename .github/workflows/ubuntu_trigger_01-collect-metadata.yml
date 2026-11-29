@@ -8,10 +8,9 @@ name: Ubuntu - Trigger collect metadata
         required: true
         type: string
       ubuntu_version:
-        required: false
+        required: true
         type: string
-        default: ''
-      arch:
+      architectures:
         required: true
         type: string
       container_registry:
@@ -50,22 +49,26 @@ name: Ubuntu - Trigger collect metadata
         value: ${{ jobs.Create-Metadata.outputs.loc_container_repo_tag }}
       container_repo_cache_tag:
         value: ${{ jobs.Create-Metadata.outputs.loc_container_repo_cache_tag }}
-      container_platform:
-        value: ${{ jobs.Create-Metadata.outputs.loc_container_platform }}
+      container_platforms:
+        value: ${{ jobs.Create-Metadata.outputs.loc_container_platforms }}
+      container_architectures:
+        value: ${{ jobs.Create-Metadata.outputs.loc_container_architectures }}
       container_image_owner:
         value: ${{ jobs.Create-Metadata.outputs.loc_container_image_owner }}
       container_image_version:
         value: ${{ jobs.Create-Metadata.outputs.loc_container_image_version }}
-      app_sw_report_file_name:
-        value: ${{ jobs.Create-Metadata.outputs.loc_app_sw_report_file_name }}
+      app_sw_report_artifact_name:
+        value: ${{ jobs.Create-Metadata.outputs.loc_app_sw_report_artifact_name }}
+      app_sw_report_file_pattern:
+        value: ${{ jobs.Create-Metadata.outputs.loc_app_sw_report_file_pattern }}
+      app_sw_report_json_pattern:
+        value: ${{ jobs.Create-Metadata.outputs.loc_app_sw_report_json_pattern }}
+      app_readme_file_pattern:
+        value: ${{ jobs.Create-Metadata.outputs.loc_app_readme_file_pattern }}
       app_working_dir:
         value: ${{ jobs.Create-Metadata.outputs.loc_app_working_dir }}
-      app_readme_file:
-        value: ${{ jobs.Create-Metadata.outputs.loc_app_readme_file }}
       app_sw_sbom_file_name:
         value: ${{ jobs.Create-Metadata.outputs.loc_app_sw_sbom_file_name }}
-      container_local_image:
-        value: ${{ jobs.Create-Metadata.outputs.loc_container_local_image }}
       container_stable_tag:
         value: ${{ jobs.Create-Metadata.outputs.loc_container_stable_tag }}
 
@@ -86,7 +89,7 @@ jobs:
         env:
           OS: ${{ inputs.os }}
           UBUNTU_VERSION: ${{ inputs.ubuntu_version }}
-          IMAGE_ARCH: ${{ inputs.arch }}
+          REGISTRY_ARCHITECTURES: ${{ inputs.architectures }}
           CONTAINER_REGISTRY: ${{ inputs.container_registry }}
           CONTAINER_REGISTRY_ACCOUNT: ${{ inputs.container_registry_account }}
           CONTAINER_REGISTRY_REPO: ${{ inputs.container_registry_repo }}
@@ -116,52 +119,51 @@ jobs:
           os_dist="ubuntu"
           os_dist_cs="Ubuntu"
 
-          case "${IMAGE_ARCH}" in
-            linux/amd64)
-              IMAGE_ARCH="amd64"
-              ;;
+          # Validate and normalize the architecture list once, then derive Buildx platforms.
+          if [[ -z "${REGISTRY_ARCHITECTURES}" ]]; then
+            echo "::error::REGISTRY_ARCHITECTURES must contain at least one architecture."
+            exit 1
+          fi
 
-            linux/arm64)
-              IMAGE_ARCH="arm64"
-              ;;
-          esac
+          IFS=',' read -r -a requested_architectures <<< "${REGISTRY_ARCHITECTURES}"
+          image_architectures=()
+          container_platforms=()
 
-          # Architecture
-          case "${IMAGE_ARCH}" in
-            amd64)
-              arch_suffix=""
-              arch_suffix_cs=""
-              arch_suffix_title=""
-              container_platform="linux/amd64"
-              ;;
+          for architecture in "${requested_architectures[@]}"; do
+            architecture="${architecture//[[:space:]]/}"
 
-            arm64)
-              arch_suffix="-arm64"
-              arch_suffix_cs="-Arm64"
-              arch_suffix_title=" Arm64"
-              container_platform="linux/arm64"
-              ;;
+            case "${architecture}" in
+              amd64|arm64)
+                ;;
 
-            *)
-              echo "Unsupported architecture: ${IMAGE_ARCH}"
+              *)
+                echo "::error::Unsupported architecture in REGISTRY_ARCHITECTURES: ${architecture}"
+                exit 1
+                ;;
+            esac
+
+            if [[ " ${image_architectures[*]} " == *" ${architecture} "* ]]; then
+              echo "::error::Duplicate architecture in REGISTRY_ARCHITECTURES: ${architecture}"
               exit 1
-              ;;
-          esac
+            fi
+
+            image_architectures+=("${architecture}")
+            container_platforms+=("linux/${architecture}")
+          done
+
+          architectures_csv="$(IFS=,; printf '%s' "${image_architectures[*]}")"
+          container_platforms_csv="$(IFS=,; printf '%s' "${container_platforms[*]}")"
 
 
           # OS
           case "${OS}" in
             ubuntu-container)
-              if [[ -z "${UBUNTU_VERSION}" ]]; then
-                echo "::error::Ubuntu version is required for ubuntu-container."
-                exit 1
-              fi
-
               os_version="${UBUNTU_VERSION}"
               os_version_cs="${UBUNTU_VERSION}"
 
-              app_readme_file="${OS}-${UBUNTU_VERSION}-${IMAGE_ARCH}-Readme.md"
-              app_sw_report_file_name="${OS}-${UBUNTU_VERSION}-${IMAGE_ARCH}-Readme.json"
+              app_sw_report_file_pattern="${OS}-${UBUNTU_VERSION}-*-Readme.*"
+              app_sw_report_json_pattern="${OS}-${UBUNTU_VERSION}-*-Readme.json"
+              app_readme_file_pattern="${OS}-${UBUNTU_VERSION}-*-Readme.md"
               app_working_dir="images/${OS}"
               ;;
 
@@ -169,8 +171,9 @@ jobs:
               os_version="slim"
               os_version_cs="Slim"
 
-              app_readme_file="${OS}-Readme.md"
-              app_sw_report_file_name="${OS}-Report.json"
+              app_sw_report_file_pattern="${OS}-*-*"
+              app_sw_report_json_pattern="${OS}-*-Report.json"
+              app_readme_file_pattern="${OS}-*-Readme.md"
               app_working_dir="images/${OS}"
               ;;
 
@@ -182,28 +185,30 @@ jobs:
 
 
           # Common values
-          gh_release_title="${os_dist_cs} ${os_version_cs}${arch_suffix_title} (${version_full}) Image Update"
+          gh_release_title="${os_dist_cs} ${os_version_cs} (${version_full}) Image Update"
           gh_release_no="${version_full}"
           container_repo="${CONTAINER_REGISTRY_ACCOUNT}/${CONTAINER_REGISTRY_REPO}"
-          gh_pr_title="${os_dist_cs} ${os_version_cs}${arch_suffix_title} (${version_full}) Image Update"
+          gh_pr_title="${os_dist_cs} ${os_version_cs} (${version_full}) Image Update"
+
           if [[ "${OS}" == "ubuntu-slim" ]]; then
-            tag_prefix="${OS}${arch_suffix}"
+            tag_prefix="${OS}"
             gh_pr_labels="OS: ${os_dist_cs},OS: ${os_dist_cs}${os_version_cs},OS: ${os_dist_cs}24,${os_dist}-${os_version}/${version_long}"
-            gh_pr_commit_message="Updating readme file for ${OS}${arch_suffix} version ${version_full}"
-            container_repo_tag="${container_repo}:${version_full}"
-            container_local_image="${container_repo_tag}"
-            container_stable_tag="latest"
+            gh_pr_commit_message="Updating ${OS} software reports for ${version_full}"
+            container_repo_tag="${container_repo}:ubuntu-slim-${version_full}"
+            container_stable_tag="ubuntu-slim-latest"
           else
-            image_version_tag="${UBUNTU_VERSION}-${IMAGE_ARCH}"
-            tag_prefix="${OS}${UBUNTU_VERSION%.*}-${IMAGE_ARCH}"
+            image_version_tag="ubuntu${UBUNTU_VERSION%.*}-${version_full}"
+            image_stable_tag="ubuntu${UBUNTU_VERSION%.*}-latest"
+            tag_prefix="${OS}${UBUNTU_VERSION%.*}"
             gh_pr_labels="OS: ${os_dist_cs},OS: ${OS},OS: ${os_dist_cs} ${UBUNTU_VERSION},${tag_prefix}/${version_long}"
-            gh_pr_commit_message="Update ${OS} ${UBUNTU_VERSION} ${IMAGE_ARCH} report for ${version_full}"
-            container_repo_tag="${container_repo}:${image_version_tag}-${version_full}"
-            container_local_image="${OS}:${image_version_tag}"
-            container_stable_tag="${image_version_tag}"
+            gh_pr_commit_message="Update ${OS} ${UBUNTU_VERSION} software reports for ${version_full}"
+            container_repo_tag="${container_repo}:${image_version_tag}"
+            container_stable_tag="${image_stable_tag}"
           fi
+
           gh_branch_name="releases/${tag_prefix}/${version_full}"
           gh_tag="${tag_prefix}/${version_full}"
+
           container_image_version="${version_full}"
           app_sw_sbom_file_name="sbom.json.zip"
 
@@ -219,16 +224,18 @@ jobs:
             echo "gh_pr_title=${gh_pr_title}"
             echo "gh_pr_commit_message=${gh_pr_commit_message}"
 
-            echo "container_platform=${container_platform}"
             echo "container_repo_tag=${container_repo_tag}"
             echo "container_image_version=${container_image_version}"
 
-            echo "container_local_image=${container_local_image}"
+            echo "container_platforms=${container_platforms_csv}"
+            echo "container_architectures=${architectures_csv}"
             echo "container_stable_tag=${container_stable_tag}"
 
-            echo "app_sw_report_file_name=${app_sw_report_file_name}"
+            echo "app_sw_report_artifact_name=software-reports"
+            echo "app_sw_report_file_pattern=${app_sw_report_file_pattern}"
+            echo "app_sw_report_json_pattern=${app_sw_report_json_pattern}"
+            echo "app_readme_file_pattern=${app_readme_file_pattern}"
             echo "app_working_dir=${app_working_dir}"
-            echo "app_readme_file=${app_readme_file}"
             echo "app_sw_sbom_file_name=${app_sw_sbom_file_name}"
           } >> "$GITHUB_OUTPUT"
 
@@ -245,17 +252,19 @@ jobs:
       loc_container_registry: "${{ inputs.container_registry }}"
       loc_container_repo: "${{ inputs.container_registry_account }}/${{ inputs.container_registry_repo }}"
       loc_container_repo_tag: "${{ steps.metadata.outputs.container_repo_tag }}"
-      loc_container_platform: "${{ steps.metadata.outputs.container_platform }}"
+      loc_container_platforms: "${{ steps.metadata.outputs.container_platforms }}"
+      loc_container_architectures: "${{ steps.metadata.outputs.container_architectures }}"
       loc_container_image_owner: "${{ github.repository_owner }}"
       loc_container_image_version: "${{ steps.metadata.outputs.container_image_version }}"
       loc_container_repo_cache_tag: "${{ inputs.container_registry_account }}/${{ inputs.container_registry_repo }}:${{ inputs.container_registry_repo_tag_cache_name }}"
 
-      loc_app_sw_report_file_name: "${{ steps.metadata.outputs.app_sw_report_file_name }}"
+      loc_app_sw_report_artifact_name: "${{ steps.metadata.outputs.app_sw_report_artifact_name }}"
+      loc_app_sw_report_file_pattern: "${{ steps.metadata.outputs.app_sw_report_file_pattern }}"
+      loc_app_sw_report_json_pattern: "${{ steps.metadata.outputs.app_sw_report_json_pattern }}"
+      loc_app_readme_file_pattern: "${{ steps.metadata.outputs.app_readme_file_pattern }}"
       loc_app_working_dir: "${{ steps.metadata.outputs.app_working_dir }}"
-      loc_app_readme_file: "${{ steps.metadata.outputs.app_readme_file }}"
       loc_app_sw_sbom_file_name: "${{ steps.metadata.outputs.app_sw_sbom_file_name }}"
 
-      loc_container_local_image: "${{ steps.metadata.outputs.container_local_image }}"
       loc_container_stable_tag: "${{ steps.metadata.outputs.container_stable_tag }}"
 
 
@@ -314,9 +323,13 @@ jobs:
         shell: bash
         run: echo "${{ needs.Create-Metadata.outputs.loc_container_repo_cache_tag }}"
 
-      - name: Display Container Repository Container Platform
+      - name: Display Container Repository Container Platforms
         shell: bash
-        run: echo "${{ needs.Create-Metadata.outputs.loc_container_platform }}"
+        run: echo "${{ needs.Create-Metadata.outputs.loc_container_platforms }}"
+
+      - name: Display Container Repository Architectures
+        shell: bash
+        run: echo "${{ needs.Create-Metadata.outputs.loc_container_architectures }}"
 
       - name: Display Container Repository Container Image Owner
         shell: bash
@@ -326,17 +339,17 @@ jobs:
         shell: bash
         run: echo "${{ needs.Create-Metadata.outputs.loc_container_image_version }}"
 
-      - name: Display App Software Report File Name
+      - name: Display App Software Report File Pattern
         shell: bash
-        run: echo "${{ needs.Create-Metadata.outputs.loc_app_sw_report_file_name}}"
+        run: echo "${{ needs.Create-Metadata.outputs.loc_app_sw_report_file_pattern }}"
 
       - name: Display App Working Directory
         shell: bash
         run: echo "${{ needs.Create-Metadata.outputs.loc_app_working_dir }}"
 
-      - name: Display App Readme File Name
+      - name: Display App Readme File Pattern
         shell: bash
-        run: echo "${{ needs.Create-Metadata.outputs.loc_app_readme_file }}"
+        run: echo "${{ needs.Create-Metadata.outputs.loc_app_readme_file_pattern }}"
 
       - name: Display App SBOM File Name
         shell: bash

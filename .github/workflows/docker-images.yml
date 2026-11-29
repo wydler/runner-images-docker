@@ -43,6 +43,7 @@ permissions:
 
 jobs:
   prepare:
+    name: Prepare Test Matrix
     runs-on: ubuntu-slim
     outputs:
       architectures: ${{ steps.set-architectures.outputs.json }}

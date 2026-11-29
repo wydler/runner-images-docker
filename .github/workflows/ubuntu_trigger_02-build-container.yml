@@ -16,6 +16,9 @@ name: Ubuntu - Trigger build Container Image
       gh_pr_commit_message:
         required: true
         type: string
+      runner_label:
+        required: true
+        type: string
       ubuntu_version:
         required: true
         type: string
@@ -85,7 +88,7 @@ jobs:
 
 
   Build-ContainerImage:
-    runs-on: [self-hosted, linux, "ubuntu-${{ inputs.ubuntu_version }}"]
+    runs-on: [self-hosted, linux, "${{ inputs.runner_label }}"]
     needs:
       - Create-NewBranch
 

@@ -19,13 +19,13 @@ Docker and containerd use volumes at `/var/lib/docker` and `/var/lib/containerd`
 
 Each successful image build writes the Docker-reported local image size, in human-readable units and bytes, to that matrix job's GitHub Actions summary. This is the size of the uncompressed image layers, not the compressed size used for registry storage or transfer.
 
-After a successful build and runtime test, the workflow generates a software report using the Ubuntu VM report generator. It writes files such as `ubuntu-container-26.04-amd64-Readme.md` and `ubuntu-container-26.04-amd64-Readme.json` directly to `images/ubuntu-container/` in the runner workspace, then uploads them as a version- and architecture-specific artifact. The test workflow does not commit these reports; the release workflow commits them to its temporary branch for the report-update pull request. Container-specific report modules replace VM service status and startup notes; review these overlays when updating the upstream generator. The report describes the container, not the host VM: its kernel is the host kernel, and systemd services do not run as they do on the VM image.
+After a successful build and runtime test, the workflow generates a software report using the Ubuntu VM report generator. It writes files such as `ubuntu-container-26.04-amd64-Readme.md` and `ubuntu-container-26.04-amd64-Readme.json` directly to `images/ubuntu-container/` in the runner workspace, then uploads all configured architectures' reports in one artifact. The test workflow does not commit these reports; the release workflow commits the Markdown and JSON reports for each architecture to its temporary branch for the report-update pull request. Container-specific report modules replace VM service status and startup notes; review these overlays when updating the upstream generator. The report describes the container, not the host VM: its kernel is the host kernel, and systemd services do not run as they do on the VM image.
 
 ## Publishing a container release
 
-Run the [`Ubuntu Container - Build and release` workflow](../../.github/workflows/ubuntu_build-template-for-container.yml) manually from the repository's default branch and select one Ubuntu version and architecture. It builds and pushes the image with Buildx, then runs the shared `test.sh` runtime validation against that prebuilt image. After validation, it signs the image by digest, generates and compares its software report, creates a report-update pull request, merges it, creates a GitHub release, and promotes the image to its version-and-architecture tag. The generated Markdown and JSON reports are committed only by this release workflow; the regular test workflow continues to upload reports as artifacts.
+Run the [`Ubuntu Container - Build and release` workflow](../../.github/workflows/ubuntu_build-template-for-full.yml) manually from the repository's default branch and select an Ubuntu version. It reads the comma-separated architecture list from `REGISTRY_ARCHITECTURES`, builds and pushes those platforms together with Buildx, then runs runtime validation and generates software reports for each architecture. After validation, it signs the image by digest, compares the reports, creates a report-update pull request, merges it, creates a GitHub release, and promotes the image to its immutable and OS-specific stable tags. The generated Markdown and JSON reports are committed only by this release workflow; the regular test workflow continues to upload reports as artifacts.
 
-Each container release is independent. GitHub release tags follow `ubuntu-container26-amd64/YYYYMMDD.NNNN.1`; Docker Hub gets an immutable tag such as `26.04-amd64-YYYYMMDD.NNNN.1` and a moving version-and-architecture tag such as `26.04-amd64`. The container workflow intentionally does not publish a global `latest` tag, which could otherwise point at whichever Ubuntu version or architecture happened to finish last. The separate [Ubuntu Slim publishing workflow](../../.github/workflows/ubuntu_build-template-for-slim.yml) publishes the `latest` tag for Ubuntu Slim. Both publishing workflows use the same configured `REGISTRY_REPO`.
+Each container release is independent. GitHub release tags follow `ubuntu-container26/YYYYMMDD.NNNN.1`; Docker Hub gets an immutable tag such as `ubuntu26-YYYYMMDD.NNNN.1` and a stable tag such as `ubuntu26-latest`. The immutable tag points to a multi-platform manifest containing every architecture in `REGISTRY_ARCHITECTURES`, so Docker selects the matching platform automatically. Ubuntu versions have separate stable tags, such as `ubuntu24-latest` and `ubuntu26-latest`; Ubuntu Slim uses `ubuntu-slim-latest`. Both publishing workflows use the same configured `REGISTRY_REPO`.
 
 Configure these repository Actions variables:
 
@@ -33,9 +33,10 @@ Configure these repository Actions variables:
 | --- | --- | --- |
 | `REGISTRY` | `docker.io` | Docker Hub registry used for image publishing and cleanup. |
 | `REGISTRY_ACCOUNT` | `your-dockerhub-account` | Docker Hub account or organization. |
-| `REGISTRY_REPO` | `ubuntu-container` | Docker Hub image repository. |
+| `REGISTRY_REPO` | `runner-images-docker` | Docker Hub image repository. |
+| `REGISTRY_ARCHITECTURES` | `amd64` | Comma-separated architectures to build and publish together, such as `amd64,arm64`. |
 | `REGISTRY_REPO_TAG_CACHE_NAME` | `buildcache` | Docker Hub tag used by Buildx to import and export the shared build cache. |
-| `REGISTRY_PLATFORMS` | `linux/amd64` | Single platform selected by the Ubuntu Slim publishing workflow. |
+| `COSIGN_OVERWRITE` | `0` | Prevents replacing an existing Cosign key pair. Set to `1` only when intentionally generating a replacement. |
 
 Configure these repository Actions secrets:
 
@@ -43,11 +44,18 @@ Configure these repository Actions secrets:
 | --- | --- |
 | `GH_APP_RIHC_ID` | GitHub App client ID used to create branches, pull requests, and releases. |
 | `GH_APP_RIHC_PRIVATE_KEY` | Corresponding GitHub App private key. The App needs repository contents and pull-request write access. |
+| `GH_APP_COS_ID` | GitHub App client ID used by the Cosign key-generation workflow. |
+| `GH_APP_COS_PRIVATE_KEY` | Corresponding GitHub App private key. The App needs contents and pull-request write access, plus Actions read/write access for repository secrets and variables. |
 | `DOCKERHUB_USERNAME` | Docker Hub account used to push and clean up image tags. |
 | `DOCKERHUB_TOKEN` | Docker Hub access token with repository write access. |
 | `COSIGN_PRIVATE_KEY` | Cosign private key matching the public key in the repository's `cosign.pub`. |
+| `COSIGN_PUBLIC_KEY` | Public key secret created by the Cosign key-generation workflow. |
 | `COSIGN_PASSWORD` | Password for the Cosign private key. |
 
-The release workflow currently supports Docker Hub because its failure cleanup deletes image tags through the Docker Hub API. Build jobs use the configured self-hosted Linux runner and QEMU for cross-architecture builds; native architecture runners are preferable, particularly for ARM64. Failures before release trigger cleanup of the temporary branch and image tag. A publish failure after a GitHub release leaves the signed immutable tag in place for investigation and retry.
+Run the [Cosign key-generation workflow](../../.github/workflows/tools_cosign_generate-keys.yml) manually to create a key pair and open a pull request containing the public key. Keep `COSIGN_OVERWRITE` set to `0` during normal operation; set it to `1` only when intentionally rotating the key pair. The workflow resets the variable to `0` after generation.
+
+Run the [Ubuntu Slim publishing workflow](../../.github/workflows/ubuntu_build-template-for-slim.yml) manually. Its base is currently fixed at Ubuntu `24.04`; it uses the same `REGISTRY_ARCHITECTURES` list as the full image workflow. It publishes an immutable tag such as `ubuntu-slim-YYYYMMDD.NNNN.1` and promotes the configured platforms to `ubuntu-slim-latest`.
+
+The release workflow currently supports Docker Hub because its failure cleanup deletes image tags through the Docker Hub API. Build and test jobs require self-hosted Linux runners labeled `ubuntu-22.04`, `ubuntu-24.04`, or `ubuntu-26.04`; the workflow selects the label matching the target image version. Ubuntu Slim uses `ubuntu-24.04`, matching its base image. Configure each label only on runners running that Ubuntu version. QEMU supports cross-architecture builds; native architecture runners are preferable, particularly for ARM64. Failures before release trigger cleanup of the temporary branch and image tag. A publish failure after a GitHub release leaves the signed immutable tag in place for investigation and retry.
 
 To generate a report locally from an existing image, run `bash images/ubuntu-container/generate-software-report.sh ubuntu-container:26.04-amd64 /path/to/output` from the repository root. This starts the image with `--privileged` for Docker-in-Docker and may pull the images described above. Compare its Markdown report with the corresponding `images/ubuntu/Ubuntu*-Readme.md`, or use `helpers/software-report-base/Calculate-ImagesDifference.ps1` with JSON reports from both images. Matching generator structure supports comparison but does not itself prove tool parity; the VM source tree contains Markdown reports but not the corresponding JSON reports.

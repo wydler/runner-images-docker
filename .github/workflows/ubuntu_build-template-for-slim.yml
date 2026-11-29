@@ -4,6 +4,13 @@ name: Ubuntu - Build docker image for Ubuntu Slim
 "on":
   workflow_dispatch:
     inputs:
+      ubuntu-version:
+        description: Ubuntu version to release
+        type: choice
+        required: true
+        default: '24.04'
+        options:
+          - '24.04'
       arch:
         description: Architecture to publish (currently amd64 only)
         type: choice
@@ -79,6 +86,7 @@ jobs:
     uses: ./.github/workflows/ubuntu_trigger_01-collect-metadata.yml
     with:
       os: ${{ needs.Set-Variables.outputs.os }}
+      ubuntu_version: ${{ inputs.ubuntu-version }}
       arch: ${{ inputs.arch }}
       container_registry: ${{ vars.REGISTRY }}
       container_registry_account: ${{ vars.REGISTRY_ACCOUNT }}
@@ -99,6 +107,7 @@ jobs:
       gh_tag: ${{ needs.Trigger-CollectInformations.outputs.gh_tag }}
       gh_release_no: ${{ needs.Trigger-CollectInformations.outputs.gh_release_no }}
       gh_pr_commit_message: ${{ needs.Trigger-CollectInformations.outputs.gh_pr_commit_message }}
+      ubuntu_version: ${{ inputs.ubuntu-version }}
       app_working_dir: ${{ needs.Trigger-CollectInformations.outputs.app_working_dir }}
       app_sw_report_file_name: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_file_name }}
       container_registry_name: ${{ needs.Trigger-CollectInformations.outputs.container_registry }}

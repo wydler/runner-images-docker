@@ -26,9 +26,6 @@ name: Ubuntu - Trigger collect metadata
       container_registry_repo_tag_cache_name:
         required: false
         type: string
-      container_platform:
-        required: false
-        type: string
 
     outputs:
       gh_branch_name:
@@ -135,12 +132,14 @@ jobs:
               arch_suffix=""
               arch_suffix_cs=""
               arch_suffix_title=""
+              container_platform="linux/amd64"
               ;;
 
             arm64)
               arch_suffix="-arm64"
               arch_suffix_cs="-Arm64"
               arch_suffix_title=" Arm64"
+              container_platform="linux/arm64"
               ;;
 
             *)
@@ -220,6 +219,7 @@ jobs:
             echo "gh_pr_title=${gh_pr_title}"
             echo "gh_pr_commit_message=${gh_pr_commit_message}"
 
+            echo "container_platform=${container_platform}"
             echo "container_repo_tag=${container_repo_tag}"
             echo "container_image_version=${container_image_version}"
 
@@ -245,7 +245,7 @@ jobs:
       loc_container_registry: "${{ inputs.container_registry }}"
       loc_container_repo: "${{ inputs.container_registry_account }}/${{ inputs.container_registry_repo }}"
       loc_container_repo_tag: "${{ steps.metadata.outputs.container_repo_tag }}"
-      loc_container_platform: "${{ inputs.container_platform }}"
+      loc_container_platform: "${{ steps.metadata.outputs.container_platform }}"
       loc_container_image_owner: "${{ github.repository_owner }}"
       loc_container_image_version: "${{ steps.metadata.outputs.container_image_version }}"
       loc_container_repo_cache_tag: "${{ inputs.container_registry_account }}/${{ inputs.container_registry_repo }}:${{ inputs.container_registry_repo_tag_cache_name }}"

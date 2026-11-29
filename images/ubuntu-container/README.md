@@ -42,8 +42,8 @@ Configure these repository Actions secrets:
 
 | Secret | Purpose |
 | --- | --- |
-| `GH_APP_RIHC_ID` | GitHub App client ID used to create branches, pull requests, and releases. |
-| `GH_APP_RIHC_PRIVATE_KEY` | Corresponding GitHub App private key. The App needs repository contents and pull-request write access. |
+| `GH_APP_RID_ID` | GitHub App client ID used to create branches, pull requests, and releases. |
+| `GH_APP_RID_PRIVATE_KEY` | Corresponding GitHub App private key. The App needs repository contents and pull-request write access. |
 | `GH_APP_COS_ID` | GitHub App client ID used by the Cosign key-generation workflow. |
 | `GH_APP_COS_PRIVATE_KEY` | Corresponding GitHub App private key. The App needs contents and pull-request write access, plus Actions read/write access for repository secrets and variables. |
 | `DOCKERHUB_USERNAME` | Docker Hub account used to push and clean up image tags. |

@@ -186,7 +186,7 @@ jobs:
           esac
 
           # Common values
-          runner_label="ubuntu-${UBUNTU_VERSION//./_}"
+          runner_label="ubuntu-${UBUNTU_VERSION}"
           gh_release_title="${os_dist_cs} ${os_version_cs} (${version_full}) Image Update"
           gh_release_no="${version_full}"
           container_repo="${CONTAINER_REGISTRY_ACCOUNT}/${CONTAINER_REGISTRY_REPO}"

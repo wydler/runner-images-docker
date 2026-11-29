@@ -127,7 +127,7 @@ jobs:
     runs-on:
       - self-hosted
       - linux
-      - "${{ matrix.ubuntu-version == '22.04' && 'ubuntu-22_04' || matrix.ubuntu-version == '24.04' && 'ubuntu-24_04' || 'ubuntu-26_04' }}"
+      - "ubuntu-${{ matrix.ubuntu-version }}"
     if: ${{ !startsWith(github.head_ref, 'releases/') }}
 
     strategy:

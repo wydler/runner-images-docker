@@ -47,9 +47,9 @@ name: Ubuntu - Trigger build Container Image
         required: true
         type: string
     secrets:
-      gh_app_rihc_id:
+      gh_app_rid_id:
         required: true
-      gh_app_rihc_pk:
+      gh_app_rid_private_key:
         required: true
       container_registry_username:
         required: true
@@ -73,8 +73,8 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
         id: generate-token
         with:
-          client-id: "${{ secrets.gh_app_rihc_id }}"
-          private-key: "${{ secrets.gh_app_rihc_pk }}"
+          client-id: "${{ secrets.gh_app_rid_id }}"
+          private-key: "${{ secrets.gh_app_rid_private_key }}"
 
       - name: Create a new branch
         uses: peterjgrainger/action-create-branch@4b81ce657e255acd677cc6c55c9c763654be3aef  # v4.0.0
@@ -97,8 +97,8 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
         id: generate-token
         with:
-          client-id: "${{ secrets.gh_app_rihc_id }}"
-          private-key: "${{ secrets.gh_app_rihc_pk }}"
+          client-id: "${{ secrets.gh_app_rid_id }}"
+          private-key: "${{ secrets.gh_app_rid_private_key }}"
 
       - name: Checkout new created branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

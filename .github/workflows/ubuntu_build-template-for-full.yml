@@ -99,8 +99,8 @@ jobs:
       app_sw_report_file_pattern: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_file_pattern }}
       app_working_dir: ${{ needs.Trigger-CollectInformations.outputs.app_working_dir }}
     secrets:
-      gh_app_rihc_id: ${{ secrets.GH_APP_RIHC_ID }}
-      gh_app_rihc_pk: ${{ secrets.GH_APP_RIHC_PRIVATE_KEY }}
+      gh_app_rid_id: ${{ secrets.GH_APP_RID_ID }}
+      gh_app_rid_private_key: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
       container_registry_username: ${{ secrets.DOCKERHUB_USERNAME }}
       container_registry_password: ${{ secrets.DOCKERHUB_TOKEN }}
       cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
@@ -120,8 +120,8 @@ jobs:
       app_sw_report_artifact_name: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_artifact_name }}
       app_sw_report_json_pattern: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_json_pattern }}
     secrets:
-      gh_app_rihc_id: ${{ secrets.GH_APP_RIHC_ID }}
-      gh_app_rihc_pk: ${{ secrets.GH_APP_RIHC_PRIVATE_KEY }}
+      gh_app_rid_id: ${{ secrets.GH_APP_RID_ID }}
+      gh_app_rid_private_key: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
 
   Trigger-PullRequest:
     needs:
@@ -141,8 +141,8 @@ jobs:
       gh_release_no: ${{ needs.Trigger-CollectInformations.outputs.gh_release_no }}
       gh_default_branch_name: ${{ github.event.repository.default_branch }}
     secrets:
-      gh_app_rihc_id: ${{ secrets.GH_APP_RIHC_ID }}
-      gh_app_rihc_pk: ${{ secrets.GH_APP_RIHC_PRIVATE_KEY }}
+      gh_app_rid_id: ${{ secrets.GH_APP_RID_ID }}
+      gh_app_rid_private_key: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
 
   Trigger-Release:
     needs:
@@ -160,8 +160,8 @@ jobs:
       app_sw_report_artifact_name: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_artifact_name }}
       app_sw_report_json_pattern: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_json_pattern }}
     secrets:
-      gh_app_rihc_id: ${{ secrets.GH_APP_RIHC_ID }}
-      gh_app_rihc_pk: ${{ secrets.GH_APP_RIHC_PRIVATE_KEY }}
+      gh_app_rid_id: ${{ secrets.GH_APP_RID_ID }}
+      gh_app_rid_private_key: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
 
   Trigger-Publish:
     needs:
@@ -206,7 +206,7 @@ jobs:
       container_repo: ${{ needs.Trigger-CollectInformations.outputs.container_repo }}
       container_repo_tag: ${{ needs.Trigger-CollectInformations.outputs.container_repo_tag }}
     secrets:
-      gh_app_rihc_id: ${{ secrets.GH_APP_RIHC_ID }}
-      gh_app_rihc_pk: ${{ secrets.GH_APP_RIHC_PRIVATE_KEY }}
+      gh_app_rid_id: ${{ secrets.GH_APP_RID_ID }}
+      gh_app_rid_private_key: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
       container_registry_username: ${{ secrets.DOCKERHUB_USERNAME }}
       container_registry_password: ${{ secrets.DOCKERHUB_TOKEN }}

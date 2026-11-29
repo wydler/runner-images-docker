@@ -71,6 +71,8 @@ name: Ubuntu - Trigger collect metadata
         value: ${{ jobs.Create-Metadata.outputs.loc_app_sw_sbom_file_name }}
       container_stable_tag:
         value: ${{ jobs.Create-Metadata.outputs.loc_container_stable_tag }}
+      runner_label:
+        value: ${{ jobs.Create-Metadata.outputs.loc_runner_label }}
 
 
 permissions:
@@ -183,8 +185,8 @@ jobs:
               ;;
           esac
 
-
           # Common values
+          runner_label="ubuntu-${UBUNTU_VERSION//./_}"
           gh_release_title="${os_dist_cs} ${os_version_cs} (${version_full}) Image Update"
           gh_release_no="${version_full}"
           container_repo="${CONTAINER_REGISTRY_ACCOUNT}/${CONTAINER_REGISTRY_REPO}"
@@ -237,6 +239,7 @@ jobs:
             echo "app_readme_file_pattern=${app_readme_file_pattern}"
             echo "app_working_dir=${app_working_dir}"
             echo "app_sw_sbom_file_name=${app_sw_sbom_file_name}"
+            echo "runner_label=${runner_label}"
           } >> "$GITHUB_OUTPUT"
 
     outputs:
@@ -264,6 +267,7 @@ jobs:
       loc_app_readme_file_pattern: "${{ steps.metadata.outputs.app_readme_file_pattern }}"
       loc_app_working_dir: "${{ steps.metadata.outputs.app_working_dir }}"
       loc_app_sw_sbom_file_name: "${{ steps.metadata.outputs.app_sw_sbom_file_name }}"
+      loc_runner_label: "${{ steps.metadata.outputs.runner_label }}"
 
       loc_container_stable_tag: "${{ steps.metadata.outputs.container_stable_tag }}"
 
@@ -354,3 +358,7 @@ jobs:
       - name: Display App SBOM File Name
         shell: bash
         run: echo "${{ needs.Create-Metadata.outputs.loc_app_sw_sbom_file_name }}"
+
+      - name: Display Runner Label
+        shell: bash
+        run: echo "${{ needs.Create-Metadata.outputs.loc_runner_label }}"

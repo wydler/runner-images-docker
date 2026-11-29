@@ -31,22 +31,51 @@ esac
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 images_dir="$(cd "$script_dir/.." && pwd)"
 platform="linux/${image_arch}"
+image_version="${IMAGE_VERSION:-dev}"
+image_owner="${IMAGE_OWNER:-GitHub}"
 
-echo "Building ${image_name} for ${platform} on Ubuntu ${ubuntu_version}"
+echo "Preparing ${image_name} for ${platform} on Ubuntu ${ubuntu_version}"
 api_pat_args=()
 if [[ -n "${GITHUB_TOKEN:-}" ]]; then
     api_pat_args+=(--secret "id=api_pat,env=GITHUB_TOKEN")
 fi
 
-docker buildx build \
-    --load \
-    --progress plain \
-    --platform "$platform" \
-    --build-arg "UBUNTU_VERSION=${ubuntu_version}" \
-    "${api_pat_args[@]}" \
-    --tag "$image_name" \
-    --file "$script_dir/Dockerfile" \
-    "$images_dir"
+build_args=(
+    --build-arg "UBUNTU_VERSION=${ubuntu_version}"
+    --build-arg "IMAGE_VERSION=${image_version}"
+    --build-arg "IMAGE_OWNER=${image_owner}"
+)
+if [[ -n "${BUILD_CACHE_FROM:-}" ]]; then
+    build_args+=(--cache-from "type=registry,ref=${BUILD_CACHE_FROM}")
+fi
+if [[ -n "${BUILD_CACHE_TO:-}" ]]; then
+    build_args+=(--cache-to "type=registry,ref=${BUILD_CACHE_TO},mode=max")
+fi
+
+case "${SKIP_BUILD:-false}" in
+    true)
+        if ! docker image inspect "$image_name" >/dev/null 2>&1; then
+            echo "SKIP_BUILD=true, but image ${image_name} is not available locally" >&2
+            exit 1
+        fi
+        echo "Using prebuilt image ${image_name}"
+        ;;
+    false)
+        docker buildx build \
+            --load \
+            --progress plain \
+            --platform "$platform" \
+            "${build_args[@]}" \
+            "${api_pat_args[@]}" \
+            --tag "$image_name" \
+            --file "$script_dir/Dockerfile" \
+            "$images_dir"
+        ;;
+    *)
+        echo "SKIP_BUILD must be either true or false" >&2
+        exit 2
+        ;;
+esac
 
 image_size="$(docker image ls --format '{{.Size}}' "$image_name")"
 image_size_bytes="$(docker image inspect --format '{{.Size}}' "$image_name")"

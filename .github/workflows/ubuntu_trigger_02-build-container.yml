@@ -17,9 +17,8 @@ name: Ubuntu - Trigger build Container Image
         required: true
         type: string
       ubuntu_version:
-        required: false
+        required: true
         type: string
-        default: ''
       arch:
         required: false
         type: string
@@ -84,7 +83,7 @@ jobs:
 
 
   Build-ContainerImage:
-    runs-on: [self-hosted, linux]
+    runs-on: [self-hosted, linux, "ubuntu-${{ inputs.ubuntu_version }}"]
     needs:
       - Create-NewBranch
 
@@ -127,7 +126,7 @@ jobs:
           push: true
           load: true
           build-args: |
-            ${{ inputs.ubuntu_version != '' && format('UBUNTU_VERSION={0}', inputs.ubuntu_version) || '' }}
+            ${{ inputs.app_working_dir == 'images/ubuntu-container' && format('UBUNTU_VERSION={0}', inputs.ubuntu_version) || '' }}
             IMAGE_VERSION=${{ inputs.gh_release_no }}
             IMAGE_OWNER=${{ github.repository_owner }}
           secrets: |
@@ -150,7 +149,7 @@ jobs:
         shell: bash
         working-directory: ${{ inputs.app_working_dir }}
         run: |
-          if [[ -n "${UBUNTU_VERSION}" ]]; then
+          if [[ "${APP_WORKING_DIR}" == "images/ubuntu-container" ]]; then
             bash test.sh \
               "${UBUNTU_VERSION}" \
               "${IMAGE_ARCH}" \
@@ -165,6 +164,7 @@ jobs:
           UBUNTU_VERSION: ${{ inputs.ubuntu_version }}
           IMAGE_ARCH: ${{ inputs.arch }}
           LOCAL_IMAGE: ${{ inputs.container_local_image }}
+          APP_WORKING_DIR: ${{ inputs.app_working_dir }}
           SKIP_BUILD: 'true'
 
       - name: Install Cosign

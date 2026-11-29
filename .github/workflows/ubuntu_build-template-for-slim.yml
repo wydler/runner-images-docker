@@ -3,6 +3,14 @@ name: Ubuntu - Build docker image for Ubuntu Slim
 
 "on":
   workflow_dispatch:
+    inputs:
+      arch:
+        description: Architecture to publish (currently amd64 only)
+        type: choice
+        required: true
+        default: amd64
+        options:
+          - amd64
 
 
 permissions:
@@ -16,7 +24,6 @@ env:
   REGISTRY_ACCOUNT: ${{ vars.REGISTRY_ACCOUNT }}
   REGISTRY_REPO: ${{ vars.REGISTRY_REPO }}
   REGISTRY_REPO_TAG_CACHE_NAME: ${{ vars.REGISTRY_REPO_TAG_CACHE_NAME }}
-  REGISTRY_PLATFORMS: ${{ vars.REGISTRY_PLATFORMS }}
 
 
 concurrency:
@@ -41,8 +48,7 @@ jobs:
             REGISTRY \
             REGISTRY_ACCOUNT \
             REGISTRY_REPO \
-            REGISTRY_REPO_TAG_CACHE_NAME \
-            REGISTRY_PLATFORMS
+            REGISTRY_REPO_TAG_CACHE_NAME
           do
             if [[ -z "${!var}" ]]; then
               echo "::error::Repository variable '$var' is missing."
@@ -73,12 +79,11 @@ jobs:
     uses: ./.github/workflows/ubuntu_trigger_01-collect-metadata.yml
     with:
       os: ${{ needs.Set-Variables.outputs.os }}
-      arch: ${{ vars.REGISTRY_PLATFORMS }}
+      arch: ${{ inputs.arch }}
       container_registry: ${{ vars.REGISTRY }}
       container_registry_account: ${{ vars.REGISTRY_ACCOUNT }}
       container_registry_repo: ${{ vars.REGISTRY_REPO }}
       container_registry_repo_tag_cache_name: ${{ vars.REGISTRY_REPO_TAG_CACHE_NAME }}
-      container_platform: ${{ vars.REGISTRY_PLATFORMS }}
 
 
   Trigger-ImageBuilder:

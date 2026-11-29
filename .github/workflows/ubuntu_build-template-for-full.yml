@@ -87,6 +87,7 @@ jobs:
       gh_branch_name: ${{ needs.Trigger-CollectInformations.outputs.gh_branch_name }}
       gh_tag: ${{ needs.Trigger-CollectInformations.outputs.gh_tag }}
       gh_pr_commit_message: ${{ needs.Trigger-CollectInformations.outputs.gh_pr_commit_message }}
+      runner_label: ${{ needs.Trigger-CollectInformations.outputs.runner_label }}
       ubuntu_version: ${{ inputs.ubuntu-version }}
       architectures: ${{ needs.Trigger-CollectInformations.outputs.container_architectures }}
       gh_release_no: ${{ needs.Trigger-CollectInformations.outputs.gh_release_no }}

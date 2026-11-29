@@ -123,7 +123,10 @@ jobs:
   test-ubuntu-container:
     name: Test Ubuntu ${{ matrix.ubuntu-version }} (${{ matrix.arch }})
     needs: prepare
-    runs-on: [self-hosted, linux, "ubuntu-${{ matrix.ubuntu-version }}"]
+    runs-on:
+      - self-hosted
+      - linux
+      - "${{ matrix.ubuntu-version == '22.04' && 'ubuntu-22_04' || matrix.ubuntu-version == '24.04' && 'ubuntu-24_04' || 'ubuntu-26_04' }}"
     if: ${{ !startsWith(github.head_ref, 'releases/') }}
 
     strategy:

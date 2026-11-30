@@ -140,37 +140,39 @@ jobs:
           cache-from: type=registry,ref=${{ inputs.container_repo_cache_tag }}
           cache-to: type=registry,ref=${{ inputs.container_repo_cache_tag }},mode=max
 
-      - name: Test and generate reports for each architecture
+      - name: Pull docker image
+        shell: bash
+        run: |
+          remote_image="${CONTAINER_REGISTRY_NAME}/${CONTAINER_REPO_TAG}"
+          echo "Pulling ${remote_image}..."
+          docker pull "${remote_image}"
+        env:
+          CONTAINER_REGISTRY_NAME: ${{ inputs.container_registry_name }}
+          CONTAINER_REPO_TAG: ${{ inputs.container_repo_tag }}
+
+      - name: Test and generate reports
         shell: bash
         working-directory: ${{ inputs.app_working_dir }}
         run: |
           set -euo pipefail
 
-          IFS=',' read -r -a architectures <<< "${ARCHITECTURES}"
           remote_image="${CONTAINER_REGISTRY_NAME}/${CONTAINER_REPO_TAG}"
+          architecture="${ARCHITECTURES}"
 
-          for architecture in "${architectures[@]}"; do
-            architecture="${architecture//[[:space:]]/}"
-            platform="linux/${architecture}"
+          if [[ "${APP_WORKING_DIR}" == "images/ubuntu-container" ]]; then
+            local_image="ubuntu-container:${UBUNTU_VERSION}-${architecture}"
+            docker tag "${remote_image}" "${local_image}"
 
-            echo "Pulling ${remote_image} for ${platform}..."
-            docker pull --platform "${platform}" "${remote_image}"
+            SKIP_BUILD=true \
+              bash test.sh "${UBUNTU_VERSION}" "${architecture}" "${local_image}"
+            bash generate-software-report.sh "${local_image}" .
+          else
+            local_image="ubuntu-slim:${architecture}"
+            docker tag "${remote_image}" "${local_image}"
 
-            if [[ "${APP_WORKING_DIR}" == "images/ubuntu-container" ]]; then
-              local_image="ubuntu-container:${UBUNTU_VERSION}-${architecture}"
-              docker tag "${remote_image}" "${local_image}"
-
-              SKIP_BUILD=true \
-                bash test.sh "${UBUNTU_VERSION}" "${architecture}" "${local_image}"
-              bash generate-software-report.sh "${local_image}" .
-            else
-              local_image="ubuntu-slim:${architecture}"
-              docker tag "${remote_image}" "${local_image}"
-
-              bash test.sh "${local_image}"
-              bash generate-software-report.sh "${local_image}" "${architecture}"
-            fi
-          done
+            bash test.sh "${local_image}"
+            bash generate-software-report.sh "${local_image}" "${architecture}"
+          fi
         env:
           GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
           IMAGE_VERSION: ${{ inputs.gh_release_no }}

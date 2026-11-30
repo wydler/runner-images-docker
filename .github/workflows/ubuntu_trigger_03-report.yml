@@ -61,20 +61,34 @@ jobs:
         id: get-previous-release
         shell: pwsh
         run: |
-          $ErrorActionPreference = "Continue"
+          $ErrorActionPreference = "Stop"
+          $separator = $env:ReleaseTag.IndexOf("/")
+          if ($separator -le 0) {
+            throw "Invalid release tag: $env:ReleaseTag"
+          }
 
-          Write-Host "Finding previous release for OS '$($env:ReleaseTag.Split("/")[0])'..."
+          $releasePrefix = $env:ReleaseTag.Substring(0, $separator + 1)
+          $page = 1
+          $previousRelease = $null
 
-          $PREVIOUS_RELEASE = (
-            gh release list `
-              --repo $env:GITHUB_REPOSITORY `
-              --limit 25 `
-              --json tagName `
-              --jq ".[] | select(.tagName | startswith(`"$($env:ReleaseTag.Split("/")[0])/`")) | .tagName" |
-            Select-Object -First 1
-          ).Trim()
+          Write-Host "Finding previous release with prefix '$releasePrefix'..."
 
-          "tag=$PREVIOUS_RELEASE" >> $env:GITHUB_OUTPUT
+          do {
+            $releaseResponse = gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100&page=$page"
+            if ($LASTEXITCODE -ne 0) {
+              throw "Failed to fetch releases from GitHub."
+            }
+
+            $releases = @(($releaseResponse -join [Environment]::NewLine) | ConvertFrom-Json)
+            $previousRelease = $releases |
+              Where-Object { $_.tag_name.StartsWith($releasePrefix, [System.StringComparison]::Ordinal) } |
+              Select-Object -First 1
+
+            $page++
+          } while (-not $previousRelease -and $releases.Count -eq 100)
+
+          $previousReleaseTag = if ($previousRelease) { $previousRelease.tag_name } else { "" }
+          "tag=$previousReleaseTag" >> $env:GITHUB_OUTPUT
         env:
           GH_TOKEN: ${{ steps.generate-token.outputs.token }}
           ReleaseTag: ${{ inputs.gh_tag }}
@@ -151,7 +165,9 @@ jobs:
       - name: Use output
         shell: bash
         run: |
-          echo "${{ steps.readme.outputs.FileContent }}"
+          printf '%s\n' "$REPORT_CONTENT"
+        env:
+          REPORT_CONTENT: ${{ steps.readme.outputs.FileContent }}
 
       - name: Remove ${{ inputs.app_swrp_file_name }}
         shell: bash      

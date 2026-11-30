@@ -1,12 +1,13 @@
 #!/bin/bash -e
 
 show_help() {
-    echo "Usage: $0 [IMAGE_NAME]"
+    echo "Usage: $0 [IMAGE_NAME] [ARCH]"
     echo ""
     echo "Generate a software report for a Docker image."
     echo ""
     echo "Arguments:"
     echo "  IMAGE_NAME    Docker image name to generate report for (default: ubuntu-slim:test)"
+    echo "  ARCH          Optional architecture suffix for report filenames"
     echo ""
     echo "Examples:"
     echo "  $0                           # Generate report for ubuntu-slim:test (builds image first)"
@@ -25,6 +26,20 @@ fi
 
 # Set the image name from parameter or use default
 IMAGE_NAME="${1:-ubuntu-slim:test}"
+REPORT_ARCH="${2:-}"
+REPORT_SUFFIX=""
+
+if [[ -n "$REPORT_ARCH" ]]; then
+    case "$REPORT_ARCH" in
+        amd64|arm64)
+            REPORT_SUFFIX="-$REPORT_ARCH"
+            ;;
+        *)
+            echo "Unsupported report architecture: $REPORT_ARCH" >&2
+            exit 2
+            ;;
+    esac
+fi
 
 # Build the image only if using the default name (for backward compatibility)
 if [[ "$IMAGE_NAME" == "ubuntu-slim:test" ]]; then
@@ -65,7 +80,7 @@ docker run --rm \
     pwsh /scripts/docs-gen/Generate-SoftwareReport.ps1 -OutputDirectory /output
 
 if [ -f "$OUTPUT_DIR/software-report.md" ]; then
-    cp "$OUTPUT_DIR/software-report.md" ubuntu-slim-Readme.md
+    cp "$OUTPUT_DIR/software-report.md" "ubuntu-slim${REPORT_SUFFIX}-Readme.md"
     echo "✓ Copied software-report.md to current directory"
 else
     echo "✗ Error: software-report.md was not generated"
@@ -74,7 +89,7 @@ else
 fi
 
 if [ -f "$OUTPUT_DIR/software-report.json" ]; then
-    cp "$OUTPUT_DIR/software-report.json" ubuntu-slim-Report.json
+    cp "$OUTPUT_DIR/software-report.json" "ubuntu-slim${REPORT_SUFFIX}-Report.json"
     echo "✓ Copied software-report.json to current directory"
 else
     echo "✗ Error: software-report.json was not generated"

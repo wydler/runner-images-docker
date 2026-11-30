@@ -1,0 +1,116 @@
+---
+name: Ubuntu - Trigger cleanup on failure or cancel
+
+"on":
+  workflow_call:
+    inputs:
+      gh_branch_name:
+        required: true
+        type: string
+      container_repo:
+        required: true
+        type: string
+      container_repo_tag:
+        required: true
+        type: string
+    secrets:
+      gh_app_rid_id:
+        required: true
+      gh_app_rid_private_key:
+        required: true
+      container_registry_username:
+        required: true
+      container_registry_password:
+        required: true
+
+
+jobs:
+  Delete-NewBranch:
+    runs-on: ubuntu-slim
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Generate app token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        id: generate-token
+        with:
+          client-id: "${{ secrets.gh_app_rid_id }}"
+          private-key: "${{ secrets.gh_app_rid_private_key }}"
+
+      - name: Delete previously created branch
+        uses: dawidd6/action-delete-branch@d1efac9a6f7a9b408d4e8ff663a99c1fbac17b3f  # v3.1.0
+        with:
+          github_token: ${{ steps.generate-token.outputs.token }}
+          branches: ${{ inputs.gh_branch_name }}
+
+
+  Delete-ContainerTag:
+    runs-on: ubuntu-slim
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Delete Docker Hub tag
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          TAG="${CONTAINER_REPO_TAG##*:}"
+
+          echo "=== Docker Hub Tag Deletion ==="
+          echo "Repository : ${CONTAINER_REPOSITORY}"
+          echo "Tag        : ${TAG}"
+          echo
+
+          # Authenticate against Docker Hub and retrieve a JWT token
+          echo "Requesting Docker Hub authentication token..."
+          TOKEN=$(curl -s -X POST https://hub.docker.com/v2/users/login/ \
+            -H "Content-Type: application/json" \
+            -d "{\"username\":\"$DOCKERHUB_USERNAME\",\"password\":\"$DOCKERHUB_TOKEN\"}" \
+            | jq -r .token)
+
+          # Verify that a token was returned
+          if [ -z "${TOKEN}" ] || [ "${TOKEN}" = "null" ]; then
+            echo "ERROR: Failed to obtain Docker Hub authentication token."
+            exit 1
+          else
+            echo "Authentication successful."
+            echo
+          fi
+
+          # Check whether the tag exists before attempting deletion
+          echo "Checking whether tag '${TAG}' exists..."
+
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: JWT ${TOKEN}" \
+            "https://hub.docker.com/v2/repositories/${CONTAINER_REPOSITORY}/tags/${TAG}/")
+
+          if [ "${HTTP_CODE}" = "404" ]; then
+            echo "Tag '${TAG}' does not exist. Nothing to delete."
+            exit 0
+          elif [ "${HTTP_CODE}" != "200" ]; then
+            echo "ERROR: Failed to query tag. HTTP status: ${HTTP_CODE}"
+            exit 1
+          else
+            echo "Tag found. Deleting..."
+          fi
+
+          DELETE_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+            -X DELETE \
+            -H "Authorization: JWT ${TOKEN}" \
+            "https://hub.docker.com/v2/repositories/${CONTAINER_REPOSITORY}/tags/${TAG}/")
+
+          if [ "${DELETE_CODE}" = "204" ]; then
+            echo "SUCCESS: Tag '${TAG}' deleted."
+          else
+            echo "ERROR: Failed to delete tag. HTTP status: ${DELETE_CODE}"
+            exit 1
+          fi
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.container_registry_username }}
+          DOCKERHUB_TOKEN: ${{ secrets.container_registry_password }}
+          CONTAINER_REPOSITORY: ${{ inputs.container_repo }}
+          CONTAINER_REPO_TAG: ${{ inputs.container_repo_tag }}

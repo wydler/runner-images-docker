@@ -1,0 +1,183 @@
+---
+name: Ubuntu - Trigger Software Reporting
+
+"on":
+  workflow_call:
+    inputs:
+      gh_branch_name:
+        required: true
+        type: string
+      gh_tag:
+        required: true
+        type: string
+      app_working_dir:
+        required: true
+        type: string
+      app_sw_report_artifact_name:
+        required: true
+        type: string
+      app_sw_report_json_pattern:
+        required: true
+        type: string
+      app_swrp_difference_file_name:
+        required: false
+        type: string
+        default: "ImagesDifference.md"
+    secrets:
+      gh_app_rid_id:
+        required: true
+      gh_app_rid_private_key:
+        required: true
+    outputs:
+      app_swrp_difference_body:
+        value: ${{ jobs.Create-SoftwareReportDiff.outputs.loc_app_swrp_difference_body }}
+
+
+jobs:
+  Create-SoftwareReportDiff:
+    runs-on: ubuntu-slim
+
+    permissions:
+      contents: read
+
+    outputs:
+      loc_app_swrp_difference_body: ${{ steps.readme.outputs.FileContent }}
+
+    steps:
+      - name: Generate app token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        id: generate-token
+        with:
+          client-id: "${{ secrets.gh_app_rid_id }}"
+          private-key: "${{ secrets.gh_app_rid_private_key }}"
+
+      - name: Checkout new created branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: '0'
+          ref: ${{ inputs.gh_branch_name }}
+
+      - name: Get previous Release Tag
+        id: get-previous-release
+        shell: pwsh
+        run: |
+          Write-Host "Finding previous release for OS '$($env:ReleaseTag.Split("/")[0])'..."
+
+          $releaseTags = gh release list `
+            --repo $env:GITHUB_REPOSITORY `
+            --limit 25 `
+            --json tagName `
+            --jq ".[] | select(.tagName | startswith(`"$($env:ReleaseTag.Split("/")[0])/`")) | .tagName"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not list releases for '$env:GITHUB_REPOSITORY'."
+          }
+
+          $PREVIOUS_RELEASE = (
+            $releaseTags |
+              Select-Object -First 1
+          )
+          if ($PREVIOUS_RELEASE) {
+            $PREVIOUS_RELEASE = $PREVIOUS_RELEASE.Trim()
+          } else {
+            $PREVIOUS_RELEASE = ""
+          }
+
+          "tag=$PREVIOUS_RELEASE" >> $env:GITHUB_OUTPUT
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+          ReleaseTag: ${{ inputs.gh_tag }}
+
+      - name: Download current architecture reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: ${{ inputs.app_sw_report_artifact_name }}
+          path: ${{ runner.temp }}/current-reports
+
+      - name: Download previous software report
+        if: steps.get-previous-release.outputs.tag != ''
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          New-Item -ItemType Directory -Force -Path $env:PreviousReportsDirectory | Out-Null
+          $assetNames = gh release view $env:PREVIOUS_RELEASE --json assets --jq '.assets[].name'
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not read assets for previous release '$env:PREVIOUS_RELEASE'."
+          }
+
+          $matchingAssets = $assetNames | Where-Object { $_ -like $env:ReportPattern }
+          if ($matchingAssets) {
+            gh release download $env:PREVIOUS_RELEASE `
+              --pattern $env:ReportPattern `
+              --dir $env:PreviousReportsDirectory
+            if ($LASTEXITCODE -ne 0) {
+              throw "Could not download previous architecture reports."
+            }
+          } else {
+            Write-Host "No previous reports match '$env:ReportPattern'; reports will be compared against an empty baseline."
+          }
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+          PREVIOUS_RELEASE: ${{ steps.get-previous-release.outputs.tag }}
+          ReportPattern: ${{ inputs.app_sw_report_json_pattern }}
+          PreviousReportsDirectory: ${{ runner.temp }}/previous-reports
+
+      - name: Generate software report differences
+        id: readme
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          $currentReports = Get-ChildItem `
+            -Path (Join-Path $env:CurrentReportsDirectory $env:ReportPattern) `
+            -File |
+            Sort-Object Name
+          if (-not $currentReports) {
+            throw "No current software reports matched '$env:ReportPattern'."
+          }
+
+          New-Item -ItemType Directory -Force -Path $env:PreviousReportsDirectory | Out-Null
+          $sections = [System.Collections.Generic.List[string]]::new()
+          foreach ($currentReport in $currentReports) {
+            $previousReportPath = Join-Path $env:PreviousReportsDirectory $currentReport.Name
+            if (-not (Test-Path $previousReportPath)) {
+              @{
+                NodeType = "HeaderNode"
+                Title    = "Ubuntu"
+                Children = @()
+              } |
+                ConvertTo-Json -Depth 10 |
+                Set-Content -Path $previousReportPath -Encoding utf8
+            }
+
+            if ($currentReport.Name -like "*-Report.json") {
+              $readmeName = $currentReport.Name -replace "-Report\.json$", "-Readme.md"
+            } else {
+              $readmeName = $currentReport.Name -replace "\.json$", ".md"
+            }
+
+            $differencePath = Join-Path $env:RUNNER_TEMP "$($currentReport.BaseName)-ImagesDifference.md"
+            $readmePath = Join-Path $env:AppWorkingDirectory $readmeName
+            & ./helpers/software-report-base/Calculate-ImagesDifference.ps1 `
+              $previousReportPath `
+              $currentReport.FullName `
+              $differencePath `
+              $env:ReleaseBranchName `
+              $readmePath
+
+            $sections.Add("### $($currentReport.BaseName)")
+            $sections.Add((Get-Content -Path $differencePath -Raw))
+          }
+
+          $delimiter = "REPORT_DIFF_$([guid]::NewGuid().ToString('N'))"
+          @(
+            "FileContent<<$delimiter"
+            ($sections -join "`n`n")
+            $delimiter
+          ) | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8NoBOM
+        env:
+          CurrentReportsDirectory: ${{ runner.temp }}/current-reports
+          PreviousReportsDirectory: ${{ runner.temp }}/previous-reports
+          ReportPattern: ${{ inputs.app_sw_report_json_pattern }}
+          ReleaseBranchName: ${{ inputs.gh_tag }}
+          AppWorkingDirectory: ${{ inputs.app_working_dir }}

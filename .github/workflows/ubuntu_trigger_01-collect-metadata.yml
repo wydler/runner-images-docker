@@ -10,6 +10,9 @@ name: Ubuntu - Trigger collect metadata
       ubuntu_version:
         required: true
         type: string
+      architecture:
+        required: true
+        type: string
       architectures:
         required: true
         type: string
@@ -91,6 +94,7 @@ jobs:
         env:
           OS: ${{ inputs.os }}
           UBUNTU_VERSION: ${{ inputs.ubuntu_version }}
+          ARCHITECTURE: ${{ inputs.architecture }}
           REGISTRY_ARCHITECTURES: ${{ inputs.architectures }}
           CONTAINER_REGISTRY: ${{ inputs.container_registry }}
           CONTAINER_REGISTRY_ACCOUNT: ${{ inputs.container_registry_account }}
@@ -202,6 +206,9 @@ jobs:
             image_version_tag="ubuntu${UBUNTU_VERSION%.*}-${version_full}"
             image_stable_tag="ubuntu${UBUNTU_VERSION%.*}-latest"
             tag_prefix="${OS}${UBUNTU_VERSION%.*}"
+            if [[ "${ARCHITECTURE}" == "arm64" ]]; then
+              tag_prefix="${tag_prefix}-arm64"
+            fi
             gh_pr_labels="OS: ${os_dist_cs},OS: ${OS},OS: ${os_dist_cs} ${UBUNTU_VERSION},${tag_prefix}/${version_long}"
             gh_pr_commit_message="Update ${OS} ${UBUNTU_VERSION} software reports for ${version_full}"
             container_repo_tag="${container_repo}:${image_version_tag}"

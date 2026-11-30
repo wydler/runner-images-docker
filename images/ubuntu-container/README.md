@@ -2,7 +2,7 @@
 
 The container build copies the Ubuntu image installers, helpers, tests, toolsets, and Packer build templates directly from `images/ubuntu/`. It selects the same build sequence for each Ubuntu version and architecture from the matching upstream template. Review newly cherry-picked template steps for VM-specific assumptions before relying on them in a container build.
 
-The [Test Docker Images workflow](../../.github/workflows/docker-images.yml) builds and tests the full Ubuntu version and architecture matrix on matching pull requests, except those from `releases/` branches. When started manually, you can select one Ubuntu version or test all versions. The architectures are always taken from the `REGISTRY_ARCHITECTURES` repository variable. Full-image tests use self-hosted Linux runners and enable QEMU for ARM64 builds; native architecture runners are preferable, particularly for ARM64. The Slim test uses a GitHub-hosted Ubuntu runner.
+The [Test Docker Images workflow](../../.github/workflows/docker-images.yml) builds and tests the full Ubuntu version and architecture matrix on matching pull requests, except those from `releases/` branches. When started manually, you can select one Ubuntu version or test all versions. The architectures are always taken from the `REGISTRY_PLATFORMS` repository variable. Full-image tests use self-hosted Linux runners and enable QEMU for ARM64 builds; native architecture runners are preferable, particularly for ARM64. The Slim test uses a GitHub-hosted Ubuntu runner.
 
 Container-specific replacements and Pester tests live under `scripts/installers/`, `scripts/helpers/`, and `scripts/tests/`. Docker overlays installer/helper replacements on the copied Ubuntu files. Container Pester tests replace only checks that need container-specific service startup, Docker or Podman runtime, or a non-root Homebrew user. Docker daemon and Podman runtime tests run in the privileged smoke test because nested container operations are not permitted during a Docker build.
 
@@ -37,8 +37,7 @@ Configure these repository Actions variables:
 | `REGISTRY` | `docker.io` | Docker Hub registry used for image publishing. |
 | `REGISTRY_ACCOUNT` | `your-dockerhub-account` | Docker Hub account or organization. |
 | `REGISTRY_REPO` | `runner-images-docker` | Docker Hub image repository. |
-| `REGISTRY_ARCHITECTURES` | `amd64` | Comma-separated architectures used by the test workflow, such as `amd64,arm64`. |
-| `REGISTRY_PLATFORMS` | `amd64` | Architecture and Buildx platform used by the release workflow. Set this to `amd64` for the 26.04 release; values such as `linux/amd64` or `amd64,arm64` are not accepted by its metadata workflow. |
+| `REGISTRY_PLATFORMS` | `amd64` | Architectures used by the test and release workflows. The test workflow accepts a comma-separated list such as `amd64,arm64`, but release metadata accepts only one architecture. Set this to `amd64` for the 26.04 release. |
 | `REGISTRY_REPO_TAG_CACHE_NAME` | `buildcache` | Docker Hub tag used by Buildx to import and export the shared build cache. |
 | `COSIGN_OVERWRITE` | `0` | Prevents replacing an existing Cosign key pair. Set to `1` only when intentionally generating a replacement. |
 

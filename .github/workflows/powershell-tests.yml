@@ -1,5 +1,5 @@
 ---
-name: PowerShell Tests
+name: Tools - PowerShell Tests
 
 on:
   pull_request:

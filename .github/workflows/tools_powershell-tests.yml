@@ -13,7 +13,7 @@ name: Tools - PowerShell Tests
 jobs:
   powershell-tests:
     name: PowerShell tests
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository

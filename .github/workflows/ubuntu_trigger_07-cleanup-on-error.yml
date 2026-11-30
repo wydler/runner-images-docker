@@ -13,10 +13,10 @@ name: Ubuntu - Trigger cleanup on failure or cancel
       gh_release_no:
         required: true
         type: string
-      hetzner_cloud_object_name:
+      container_repo:
         required: true
         type: string
-      container_repo:
+      container_repo_tag:
         required: true
         type: string
     secrets:
@@ -27,8 +27,6 @@ name: Ubuntu - Trigger cleanup on failure or cancel
       container_registry_username:
         required: true
       container_registry_password:
-        required: true
-      hetzner_cloud_token:
         required: true
 
 
@@ -54,66 +52,6 @@ jobs:
           branches: ${{ inputs.gh_branch_name }}
 
 
-  Delete-HetznerRessources:
-    runs-on: ubuntu-slim
-
-    permissions:
-      contents: read
-
-    steps:
-      - name: Install Hetzner Cloud Cli
-        uses: hetznercloud/setup-hcloud@28cdd3fc4a4a8013e86d57c7254be72df92fcc02  # v2.0.1
-
-      - name: Delete temporary SSH Key on Hetzner Cloud
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          sshkey_id=$(hcloud ssh-key list --output "columns=ID" --output "noheader" -l "server=$HCLOUD_NAME")
-
-          if [ -n "$sshkey_id" ]; then
-            hcloud ssh-key delete $sshkey_id
-            echo "The ssh key was succcessfully deleted."
-          fi
-        env:
-          HCLOUD_TOKEN: ${{ secrets.hetzner_cloud_token }}
-          HCLOUD_NAME: ${{ inputs.hetzner_cloud_object_name }}
-
-      - name: Delete Server on Hetzner Cloud
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          server_id=$(hcloud server list --output "columns=ID" --output "noheader" -l "server=$HCLOUD_NAME")
-
-          if [ -n "$server_id" ]; then
-            hcloud server delete $server_id
-            echo "The server was succcessfully deleted."
-          else
-            echo "No server found with the given label."
-          fi
-        env:
-          HCLOUD_TOKEN: ${{ secrets.hetzner_cloud_token }}
-          HCLOUD_NAME: ${{ inputs.hetzner_cloud_object_name }}
-
-      - name: Delete Snapshot on Hetzner Cloud
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          snapshot_id=$(hcloud image list --output "columns=ID" --output "noheader" --type "snapshot" -l "server=$HCLOUD_NAME")
-
-          if [ -n "$snapshot_id" ]; then
-            hcloud image delete $snapshot_id
-            echo "The snapshot was succcessfully deleted."
-          else
-            echo "No snapshot found with the given label."
-          fi
-        env:
-          HCLOUD_TOKEN: ${{ secrets.hetzner_cloud_token }}
-          HCLOUD_NAME: ${{ inputs.hetzner_cloud_object_name }}
-
-
   Delete-ContainerTag:
     runs-on: ubuntu-slim
 
@@ -130,6 +68,9 @@ jobs:
           echo "Repository : ${CONTAINER_REPOSITORY}"
           echo "Tag        : ${TAG}"
           echo
+
+          # Extract the tag from the repository:tag image reference.
+          TAG="${TAG##*:}"
 
           # Authenticate against Docker Hub and retrieve a JWT token
           echo "Requesting Docker Hub authentication token..."
@@ -179,4 +120,4 @@ jobs:
           DOCKERHUB_USERNAME: ${{ secrets.container_registry_username }}
           DOCKERHUB_TOKEN: ${{ secrets.container_registry_password }}
           CONTAINER_REPOSITORY: ${{ inputs.container_repo }}
-          TAG: ${{ inputs.gh_release_no }}
+          TAG: ${{ inputs.container_repo_tag }}

@@ -1,0 +1,206 @@
+---
+name: Tools - Generate Cosign key pair
+
+"on":
+  workflow_dispatch:
+
+env:
+  BRANCH_NAME: cosign-generate-keys
+
+permissions:
+  contents: read
+
+jobs:
+  check-requires:
+    name: Check requirements
+    runs-on: ubuntu-slim
+
+    steps:
+      - name: Generate app token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        id: generate-token
+        with:
+          client-id: ${{ secrets.GH_APP_COS_ID }}
+          private-key: ${{ secrets.GH_APP_COS_PRIVATE_KEY }}
+
+      - name: Checkout the current branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Check Cosign key configuration
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+          COSIGN_OVERWRITE: ${{ vars.COSIGN_OVERWRITE }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Could not create the Cosign GitHub App token."
+            exit 1
+          fi
+
+          case "$COSIGN_OVERWRITE" in
+            0|1) ;;
+            *)
+              echo "::error::Repository variable COSIGN_OVERWRITE must be set to '0' or '1'."
+              exit 1
+              ;;
+          esac
+
+          if [[ "$COSIGN_OVERWRITE" == "0" ]]; then
+            secrets="$(gh secret list)"
+            if grep -q "COSIGN_PASSWORD" <<< "$secrets" &&
+               grep -q "COSIGN_PRIVATE_KEY" <<< "$secrets" &&
+               grep -q "COSIGN_PUBLIC_KEY" <<< "$secrets"; then
+              echo "::error::A Cosign key pair already exists and COSIGN_OVERWRITE is '0'."
+              exit 1
+            fi
+          fi
+
+
+  create-branch:
+    name: Create working branch
+    runs-on: ubuntu-slim
+
+    needs:
+      - check-requires
+
+    outputs:
+      name: ${{ steps.branch.outputs.name }}
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Generate app token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        id: generate-token
+        with:
+          client-id: ${{ secrets.GH_APP_COS_ID }}
+          private-key: ${{ secrets.GH_APP_COS_PRIVATE_KEY }}
+
+      - name: Create branch name
+        id: branch
+        shell: bash
+        run: |
+          branch="${BRANCH_NAME}/$(date +'%Y%m%d-%H%M')"
+          echo "name=$branch" >> "$GITHUB_OUTPUT"
+
+      - name: Create branch
+        uses: peterjgrainger/action-create-branch@4b81ce657e255acd677cc6c55c9c763654be3aef  # v4.0.0
+        env:
+          GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
+        with:
+          branch: ${{ steps.branch.outputs.name }}
+
+
+  gen-keys:
+    name: Generate Keys
+    runs-on: ubuntu-latest
+    needs:
+      - check-requires
+      - create-branch
+
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Generate app token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        id: generate-token
+        with:
+          client-id: ${{ secrets.GH_APP_COS_ID }}
+          private-key: ${{ secrets.GH_APP_COS_PRIVATE_KEY }}
+
+      - name: Checkout new created branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ needs.create-branch.outputs.name }}
+          fetch-depth: 0
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532  # v4.1.3
+
+      - name: Generate key pair
+        shell: bash
+        env:
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
+        run: |
+          if [[ -z "$COSIGN_PASSWORD" ]]; then
+            echo "::error::Repository secret COSIGN_PASSWORD is required."
+            exit 1
+          fi
+          cosign generate-key-pair "github://${GITHUB_REPOSITORY}"
+
+      - name: Disable key overwrite
+        shell: bash
+        run: |
+          gh variable set COSIGN_OVERWRITE --body "0"
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+
+      - name: Commit and push changes
+        uses: actions-js/push@968f4695ca558093eadb24ad83cc5891f47e0cdc  # v1.6
+        with:
+          branch: ${{ needs.create-branch.outputs.name }}
+          github_token: ${{ steps.generate-token.outputs.token }}
+          force: true
+
+      - name: Create a pull request
+        id: pullrequest
+        uses: devops-infra/action-pull-request@1d8aa3c4a6060a1410641f700f91353af65cc94b  # v1.4.0
+        with:
+          github_token: "${{ steps.generate-token.outputs.token }}"
+          source_branch: "${{ needs.create-branch.outputs.name }}"
+          target_branch: "${{ github.event.repository.default_branch }}"
+          title: "[Cosign] Add public key to repository"
+          body: "A new key pair for Cosign has been created. This pull request adds the public key to the repository."
+          label: "Cosign, dependencies"
+          create_missing_labels: "true"
+          assignee: dwydler
+
+
+  cleanup-on-failure:
+    name: Cleanup on failure
+    runs-on: ubuntu-slim
+    if: ${{ failure() || cancelled() }}
+
+    needs:
+      - create-branch
+      - gen-keys
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Generate app token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        id: generate-token
+        with:
+          client-id: ${{ secrets.GH_APP_COS_ID }}
+          private-key: ${{ secrets.GH_APP_COS_PRIVATE_KEY }}
+
+      - name: Check whether branch exists
+        id: check-branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+          BRANCH: ${{ needs.create-branch.outputs.name }}
+        run: |
+          if [[ -z "$BRANCH" ]]; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/{ref}" -F "ref=heads/${BRANCH}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Delete working branch
+        if: steps.check-branch.outputs.exists == 'true'
+        uses: dawidd6/action-delete-branch@d1efac9a6f7a9b408d4e8ff663a99c1fbac17b3f  # v3.1.0
+        with:
+          github_token: ${{ steps.generate-token.outputs.token }}
+          branches: ${{ needs.create-branch.outputs.name }}

@@ -53,6 +53,8 @@ name: Ubuntu - Trigger collect metadata
         value: ${{ jobs.Create-Metadata.outputs.loc_container_repo }}
       container_repo_tag:
         value: ${{ jobs.Create-Metadata.outputs.loc_container_repo_tag }}
+      container_stable_tag:
+        value: ${{ jobs.Create-Metadata.outputs.loc_container_stable_tag }}
       container_repo_cache_tag:
         value: ${{ jobs.Create-Metadata.outputs.loc_container_repo_cache_tag }}
       container_platform:
@@ -61,6 +63,8 @@ name: Ubuntu - Trigger collect metadata
         value: ${{ jobs.Create-Metadata.outputs.loc_container_image_owner }}
       container_image_version:
         value: ${{ jobs.Create-Metadata.outputs.loc_container_image_version }}
+      ubuntu_version:
+        value: ${{ jobs.Create-Metadata.outputs.loc_ubuntu_version }}
       app_sw_report_file_name:
         value: ${{ jobs.Create-Metadata.outputs.loc_app_sw_report_file_name }}
       app_working_dir:
@@ -135,18 +139,28 @@ jobs:
               os_version="${os_version#ubuntu}"
 
               os_version_cs="${os_version}.04"
+              ubuntu_version="${os_version_cs}"
 
+              app_working_dir="images/ubuntu-container"
               app_readme_file="${os_dist_cs}${os_version}04${arch_suffix_cs}-Readme.md"
-              hcloud_os_image_name="${os_dist}-${os_version}.04"
-              hcloud_packer_file_name="${os_dist}-${os_version}_04${arch_suffix}"
+              app_sw_report_file_name="${os_dist_cs}${os_version}04${arch_suffix_cs}-Report.json"
+
+              container_repo_tag="${{ inputs.container_registry_account }}/${{ inputs.container_registry_repo }}:${os_dist}${os_version}${arch_suffix}-${version_full}"
+              container_stable_tag="${os_dist}${os_version}${arch_suffix}-latest"
               ;;
 
             ubuntu-slim)
               os_version="slim"
               os_version_cs="Slim"
+
+              ubuntu_version="24.04"
+
               app_readme_file="${os_dist}-${os_version}-Readme.md"
               app_sw_report_file_name="${os_dist}-${os_version}-Report.json"
               app_working_dir="images/${os_dist}-${os_version}"
+
+              container_repo_tag="${{ inputs.container_registry_account }}/${{ inputs.container_registry_repo }}:${os_dist}-${os_version}${arch_suffix}-${version_full}"
+              container_stable_tag="latest"
               ;;
 
             *)
@@ -176,7 +190,7 @@ jobs:
 
           hetzner_cloud_object_name="${{ inputs.os }}${arch_suffix}-${version_full}"
 
-          container_repo_tag="${{ inputs.container_registry_account }}/${{ inputs.container_registry_repo }}:${version_full}"
+          # container_repo_tag="${{ inputs.container_registry_account }}/${{ inputs.container_registry_repo }}:${os_dist}${os_version}-${version_full}"
           container_image_version="${version_full}"
 
 
@@ -197,7 +211,9 @@ jobs:
             echo "hcloud_packer_file_name=${hcloud_packer_file_name}"
 
             echo "container_repo_tag=${container_repo_tag}"
+            echo "container_stable_tag=${container_stable_tag}"
             echo "container_image_version=${container_image_version}"
+            echo "ubuntu_version=${ubuntu_version}"
 
             echo "app_sw_report_file_name=${app_sw_report_file_name}"
             echo "app_working_dir=${app_working_dir}"
@@ -223,9 +239,11 @@ jobs:
       loc_container_registry: "${{ inputs.container_registry }}"
       loc_container_repo: "${{ inputs.container_registry_account }}/${{ inputs.container_registry_repo }}"
       loc_container_repo_tag: "${{ steps.metadata.outputs.container_repo_tag }}"
+      loc_container_stable_tag: "${{ steps.metadata.outputs.container_stable_tag }}"
       loc_container_platform: "${{ inputs.container_platform }}"
       loc_container_image_owner: "${{ github.repository_owner }}"
       loc_container_image_version: "${{ steps.metadata.outputs.container_image_version }}"
+      loc_ubuntu_version: "${{ steps.metadata.outputs.ubuntu_version }}"
       loc_container_repo_cache_tag: "${{ inputs.container_registry_account }}/${{ inputs.container_registry_repo }}:${{ inputs.container_registry_repo_tag_cache_name }}"
 
       loc_app_sw_report_file_name: "${{ steps.metadata.outputs.app_sw_report_file_name }}"
@@ -298,6 +316,10 @@ jobs:
       - name: Display Container Repository Tag
         shell: bash
         run: echo "${{ needs.Create-Metadata.outputs.loc_container_repo_tag }}"
+
+      - name: Display Container Stable Tag
+        shell: bash
+        run: echo "${{ needs.Create-Metadata.outputs.loc_container_stable_tag }}"
 
       - name: Display Container Repository Cache Tag
         shell: bash

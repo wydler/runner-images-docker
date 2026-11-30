@@ -9,6 +9,7 @@
 - [Image Releases](#image-releases)
 - [Software and Image Support](#software-and-image-support)
 - [How to Interact with the Repo](#how-to-interact-with-the-repo)
+- [Cosign](#cosign)
 - [FAQs](#faqs)
 
 ## About
@@ -173,6 +174,59 @@ In general, these are the guidelines we follow when deciding what to pre-install
 - **Issues**: To file a bug report, or request tools to be added/updated, please [open an issue using the appropriate template](https://github.com/actions/runner-images/issues/new/choose)
 - **Discussions**: If you want to share your thoughts about image configuration, installed software, or bring a new idea, please create a [new discussion](https://github.com/orgs/community/discussions/new?category=actions). Before making a new discussion, please make sure no similar topics were created earlier in the [actions category](https://github.com/orgs/community/discussions/categories/actions).
 - For general questions about using the runner images or writing your Actions workflow, please open requests in the [GitHub Community discussion Actions category](https://github.com/orgs/community/discussions/categories/actions).
+
+## Cosign
+
+Cosign is a command-line tool from the [Sigstore](https://www.sigstore.dev/) project used to sign and verify software artifacts such as container images. It enables the digital signing of artifacts to guarantee their origin and integrity. Signed artifacts can be stored in the registry, and verification is possible using public-key/private-key cryptography.
+
+### Installation
+
+```bash
+# Install Cosign via package manager (Ubuntu/Debian)
+LATEST_VERSION=$(curl https://api.github.com/repos/sigstore/cosign/releases/latest | grep tag_name | cut -d : -f2 | tr -d "v\", ")
+curl -O -L "https://github.com/sigstore/cosign/releases/latest/download/cosign_${LATEST_VERSION}_amd64.deb"
+sudo dpkg -i cosign_${LATEST_VERSION}_amd64.deb
+```
+
+For other installation methods and operating systems, see the [Cosign documentation](https://docs.sigstore.dev/cosign/system_config/installation/).
+
+### Verifying Signatures
+
+To verify the signature of a Docker image, you can use the public key stored in this repository:
+
+```bash
+# Download the latest public key
+curl -O https://raw.githubusercontent.com/wydler/runner-images-docker/main/cosign.pub
+
+# Verify the signature of a specific image
+cosign verify --key cosign.pub docker.io/wydler/runner-images-docker:<IMAGE_TAG> | jq .
+
+# Clean up
+rm cosign.pub
+```
+
+**Example output of a valid signature:**
+```json
+{
+  "critical": {
+    "identity": {
+      "docker-reference": "docker.io/wydler/runner-images-docker:ubuntu-26.04-20261130.0"
+    },
+    "image": {
+      "docker-manifest-digest": "sha256:..."
+    },
+    "type": "cosign container image signature"
+  },
+  "optional": null
+}
+```
+
+**Verification steps performed:**
+- The cosign claims were validated
+- Existence of the claims in the transparency log was verified offline
+- The signatures were verified against the specified public key
+
+For more information about Cosign and signature verification, see the [Sigstore documentation](https://docs.sigstore.dev/cosign/).
 
 ## FAQs
 

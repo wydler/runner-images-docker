@@ -7,6 +7,8 @@ name: Tools - PowerShell Tests
       - "main"
     paths:
       - 'helpers/software-report-base/**'
+  workflow_dispatch:
+
 
 jobs:
   powershell-tests:

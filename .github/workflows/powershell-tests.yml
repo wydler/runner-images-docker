@@ -4,7 +4,8 @@ name: PowerShell Tests
 
 on:
   pull_request:
-    branches: [ main ]
+    branches:
+      - "main"
     paths:
       - 'helpers/software-report-base/**'
 

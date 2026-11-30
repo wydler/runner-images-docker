@@ -13,6 +13,10 @@ name: Ubuntu - Trigger publish
       container_repo_tag:
         required: true
         type: string
+      container_stable_tag:
+        required: false
+        type: string
+        default: latest
     secrets:
       container_registry_username:
         required: true
@@ -50,5 +54,5 @@ jobs:
           # Create or update the "latest" tag to point to the newly released image version.
           # This operation updates the manifest in the registry and preserves all platform variants.
           docker buildx imagetools create \
-            -t ${{ inputs.container_repo }}:latest \
+            -t ${{ inputs.container_repo }}:${{ inputs.container_stable_tag }} \
             ${{ inputs.container_repo_tag }}

@@ -11,7 +11,7 @@ on:
 jobs:
   validate-json-schema:
     name: Validate JSON Schema
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
 
     permissions:
       contents: read

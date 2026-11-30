@@ -32,23 +32,25 @@ jobs:
   prepare:
     name: Prepare Test Matrix
     runs-on: ubuntu-slim
+
     outputs:
       architectures: ${{ steps.set-architectures.outputs.json }}
+
     steps:
-      - name: Validate REGISTRY_ARCHITECTURES
+      - name: Validate REGISTRY_PLATFORMS
         id: set-architectures
         shell: bash
         env:
-          REGISTRY_ARCHITECTURES: ${{ vars.REGISTRY_ARCHITECTURES }}
+          REGISTRY_PLATFORMS: ${{ vars.REGISTRY_PLATFORMS }}
         run: |
           set -euo pipefail
 
-          if [[ -z "${REGISTRY_ARCHITECTURES}" ]]; then
-            echo "::error::Repository variable REGISTRY_ARCHITECTURES is required."
+          if [[ -z "${REGISTRY_PLATFORMS}" ]]; then
+            echo "::error::Repository variable REGISTRY_PLATFORMS is required."
             exit 1
           fi
 
-          IFS=',' read -r -a requested_architectures <<< "${REGISTRY_ARCHITECTURES}"
+          IFS=',' read -r -a requested_architectures <<< "${REGISTRY_PLATFORMS}"
           architectures=()
 
           for architecture in "${requested_architectures[@]}"; do
@@ -56,13 +58,13 @@ jobs:
             case "${architecture}" in
               amd64|arm64) ;;
               *)
-                echo "::error::Unsupported architecture in REGISTRY_ARCHITECTURES: ${architecture}"
+                echo "::error::Unsupported architecture in REGISTRY_PLATFORMS: ${architecture}"
                 exit 1
                 ;;
             esac
 
             if [[ " ${architectures[*]} " == *" ${architecture} "* ]]; then
-              echo "::error::Duplicate architecture in REGISTRY_ARCHITECTURES: ${architecture}"
+              echo "::error::Duplicate architecture in REGISTRY_PLATFORMS: ${architecture}"
               exit 1
             fi
 

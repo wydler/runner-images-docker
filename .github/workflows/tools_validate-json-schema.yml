@@ -1,7 +1,7 @@
 ---
 name: "Tools - Validate JSON Schema"
 
-on:
+"on":
   push:
     branches: [ "main" ]
   pull_request:

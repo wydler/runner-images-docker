@@ -1,5 +1,4 @@
-# CI Validation
-
+---
 name: PowerShell Tests
 
 on:

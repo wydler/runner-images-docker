@@ -1,19 +1,6 @@
 name: Test Docker Images
 
 "on":
-  push:
-    branches:
-      - main
-    paths:
-      - 'images/ubuntu-slim/**'
-      - 'images/ubuntu-container/**'
-      - 'images/ubuntu/scripts/build/**'
-      - 'images/ubuntu/scripts/docs-gen/**'
-      - 'images/ubuntu/scripts/helpers/**'
-      - 'images/ubuntu/scripts/tests/**'
-      - 'images/ubuntu/templates/**'
-      - 'images/ubuntu/toolsets/**'
-      - '.github/workflows/docker-images.yml'
   pull_request:
     paths:
       - 'images/ubuntu-slim/**'

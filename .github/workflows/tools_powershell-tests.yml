@@ -9,6 +9,8 @@ name: Tools - PowerShell Tests
       - 'helpers/software-report-base/**'
   workflow_dispatch:
 
+permissions:
+  contents: read
 
 jobs:
   powershell-tests:

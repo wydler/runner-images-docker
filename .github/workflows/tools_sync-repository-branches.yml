@@ -26,10 +26,6 @@ jobs:
           client-id: ${{ secrets.GH_APP_SRP_ID }}
           private-key: ${{ secrets.GH_APP_SRP_PRIVATE_KEY }}
 
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          fetch-depth: 0
 
       - name: Synchronize the given branch now
         uses: TobKed/github-forks-sync-action@52429f0e1732f747a6d0654dd27867339237268f  # v0.5.1

@@ -1,14 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -ne 2 ]]; then
-    echo "Usage: $0 IMAGE_NAME OUTPUT_DIRECTORY" >&2
+if [[ $# -ne 2 && $# -ne 4 ]]; then
+    echo "Usage: $0 IMAGE_NAME OUTPUT_DIRECTORY [MARKDOWN_FILENAME JSON_FILENAME]" >&2
     exit 2
 fi
 
 image_name="$1"
 output_dir="$2"
 report_name="${image_name//[^a-zA-Z0-9._-]/-}-Readme"
+markdown_filename="${report_name}.md"
+json_filename="${report_name}.json"
+if [[ $# -eq 4 ]]; then
+    markdown_filename="$3"
+    json_filename="$4"
+    if [[ "$markdown_filename" != *.md || "$json_filename" != *.json ||
+          "$markdown_filename" == */* || "$json_filename" == */* ]]; then
+        echo "Report filenames must be filenames ending in .md and .json" >&2
+        exit 2
+    fi
+fi
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_dir="$(cd "$script_dir/../.." && pwd)"
 stage_dir="$(mktemp -d)"
@@ -40,8 +51,8 @@ if [[ "$exit_code" != "0" ]]; then
 fi
 
 mkdir -p "$output_dir"
-docker cp "$container_id:/tmp/software-report/software-report.md" "$output_dir/$report_name.md"
-docker cp "$container_id:/tmp/software-report/software-report.json" "$output_dir/$report_name.json"
-test -s "$output_dir/$report_name.md"
-test -s "$output_dir/$report_name.json"
+docker cp "$container_id:/tmp/software-report/software-report.md" "$output_dir/$markdown_filename"
+docker cp "$container_id:/tmp/software-report/software-report.json" "$output_dir/$json_filename"
+test -s "$output_dir/$markdown_filename"
+test -s "$output_dir/$json_filename"
 echo "Software reports written to ${output_dir}"

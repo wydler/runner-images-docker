@@ -7,6 +7,12 @@ name: Ubuntu - Trigger cleanup on failure or cancel
       gh_branch_name:
         required: true
         type: string
+      gh_tag:
+        required: true
+        type: string
+      gh_release_no:
+        required: true
+        type: string
       container_repo:
         required: true
         type: string
@@ -16,7 +22,7 @@ name: Ubuntu - Trigger cleanup on failure or cancel
     secrets:
       gh_app_rid_id:
         required: true
-      gh_app_rid_private_key:
+      gh_app_rid_pk:
         required: true
       container_registry_username:
         required: true
@@ -37,7 +43,7 @@ jobs:
         id: generate-token
         with:
           client-id: "${{ secrets.gh_app_rid_id }}"
-          private-key: "${{ secrets.gh_app_rid_private_key }}"
+          private-key: "${{ secrets.gh_app_rid_pk }}"
 
       - name: Delete previously created branch
         uses: dawidd6/action-delete-branch@d1efac9a6f7a9b408d4e8ff663a99c1fbac17b3f  # v3.1.0
@@ -58,12 +64,13 @@ jobs:
         run: |
           set -euo pipefail
 
-          TAG="${CONTAINER_REPO_TAG##*:}"
-
           echo "=== Docker Hub Tag Deletion ==="
           echo "Repository : ${CONTAINER_REPOSITORY}"
           echo "Tag        : ${TAG}"
           echo
+
+          # Extract the tag from the repository:tag image reference.
+          TAG="${TAG##*:}"
 
           # Authenticate against Docker Hub and retrieve a JWT token
           echo "Requesting Docker Hub authentication token..."
@@ -113,4 +120,4 @@ jobs:
           DOCKERHUB_USERNAME: ${{ secrets.container_registry_username }}
           DOCKERHUB_TOKEN: ${{ secrets.container_registry_password }}
           CONTAINER_REPOSITORY: ${{ inputs.container_repo }}
-          CONTAINER_REPO_TAG: ${{ inputs.container_repo_tag }}
+          TAG: ${{ inputs.container_repo_tag }}

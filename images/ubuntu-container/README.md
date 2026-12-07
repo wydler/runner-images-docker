@@ -38,7 +38,10 @@ The metadata workflow derives the Ubuntu version from the selected OS and passes
 
 The release workflow commits the generated Markdown and JSON reports to its report-update branch. The test jobs skip pull requests from `releases/` branches, and merging the reports does not trigger the test workflow.
 
-GitHub release tags follow `ubuntu26/YYYYMMDD.NNNN.1`. Docker Hub gets a versioned tag such as `ubuntu26-YYYYMMDD.NNNN.1` and the stable tag `ubuntu26-latest`. Ubuntu Slim uses a versioned tag such as `ubuntu-slim-YYYYMMDD.NNNN.1` and stable tags `ubuntu-slim-latest` for amd64 and `ubuntu-slim-arm64-latest` for arm64. For arm64, versioned tags include the architecture, for example `ubuntu26-arm64-YYYYMMDD.NNNN.1` and `ubuntu-slim-arm64-YYYYMMDD.NNNN.1`.
+GitHub release tags follow `ubuntu26/YYYYMMDD.NNNN.1`.
+Docker Hub gets a versioned tag such as `ubuntu26-YYYYMMDD.NNNN.1` and the stable tag `ubuntu26-latest`.
+Ubuntu Slim uses a versioned tag such as `ubuntu-slim-YYYYMMDD.NNNN.1` and stable tags `ubuntu-slim-latest` for amd64 and `ubuntu-slim-arm64-latest` for arm64.
+For arm64, versioned tags include the architecture, for example `ubuntu26-arm64-YYYYMMDD.NNNN.1` and `ubuntu-slim-arm64-YYYYMMDD.NNNN.1`.
 
 Configure these repository Actions variables:
 

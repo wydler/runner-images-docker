@@ -143,15 +143,18 @@ jobs:
         env:
           docker_tag: "${{ inputs.container_repo_tag }}"
 
-      - name: Test Ubuntu 26.04 container
+      - name: Test Ubuntu container
         if: inputs.app_working_dir == 'images/ubuntu-container'
         shell: bash
         working-directory: images/ubuntu-container
         env:
           DOCKER_TAG: ${{ inputs.container_registry }}/${{ inputs.container_repo_tag }}
+          TEST_UBUNTU_VERSION: ${{ inputs.ubuntu_version }}
+          TEST_ARCH: ${{ inputs.container_platform }}
+          TEST_IMAGE: ubuntu-container:${{ inputs.ubuntu_version }}-${{ inputs.container_platform }}
         run: |
-          docker tag "$DOCKER_TAG" ubuntu-container:26.04-amd64
-          SKIP_BUILD=true bash test.sh 26.04 amd64 ubuntu-container:26.04-amd64
+          docker tag "$DOCKER_TAG" "$TEST_IMAGE"
+          SKIP_BUILD=true bash test.sh "$TEST_UBUNTU_VERSION" "$TEST_ARCH" "$TEST_IMAGE"
 
       - name: Install Cosign
         uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532  # v4.1.3

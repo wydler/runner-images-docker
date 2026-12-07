@@ -218,9 +218,10 @@ jobs:
 
           # Generate a software inventory report for the newly built container image.
           # The report is later used for release notes and change tracking between image versions.
-          bash generate-software-report.sh "$docker_tag"
+          bash generate-software-report.sh "$docker_tag" "$container_arch"
         env:
           docker_tag: "${{ inputs.container_repo_tag }}"
+          container_arch: "${{ inputs.container_platform }}"
 
       - name: Generate Ubuntu 26.04 container software report
         if: inputs.app_working_dir == 'images/ubuntu-container'

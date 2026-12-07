@@ -160,7 +160,7 @@ jobs:
               app_working_dir="images/${os_dist}-${os_version}"
 
               container_repo_tag="${{ inputs.container_registry_account }}/${{ inputs.container_registry_repo }}:${os_dist}-${os_version}${arch_suffix}-${version_full}"
-              container_stable_tag="${arch_suffix}-latest"
+              container_stable_tag="${os_dist}-${os_version}${arch_suffix}-latest"
               ;;
 
             *)

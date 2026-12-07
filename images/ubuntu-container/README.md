@@ -28,6 +28,7 @@ Each successful image build writes the Docker-reported local image size, in huma
 The test workflow does not generate or upload software reports. The release workflow uses the Ubuntu VM report generator to produce `Ubuntu2604-Readme.md` and `Ubuntu2604-Report.json` for Ubuntu 26.04 amd64.
 Container-specific report modules replace VM service status and startup notes; review these overlays when updating the upstream generator.
 The report describes the container, not the host VM: its kernel is the host kernel, and systemd services do not run as they do on the VM image.
+Ubuntu Slim uses `ubuntu-slim-Readme.md` and `ubuntu-slim-Report.json` for amd64; ARM64 reports use `ubuntu-slim-arm64-Readme.md` and `ubuntu-slim-arm64-Report.json`. This keeps the architecture inventories separate while preserving the default amd64 filenames.
 
 ## Publishing a container release
 

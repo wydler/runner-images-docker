@@ -47,12 +47,12 @@ jobs:
           docker buildx imagetools inspect \
             ${{ inputs.container_repo_tag }}
 
-      - name: Promote image to latest
+      - name: Promote image to stable tag
         if: success()
         shell: bash
         run: |
-          # Create or update the "latest" tag to point to the newly released image version.
-          # This operation updates the manifest in the registry and preserves all platform variants.
+          # Preserve the source manifest digest so its existing signature remains valid.
           docker buildx imagetools create \
+            --prefer-index=false \
             -t ${{ inputs.container_repo }}:${{ inputs.container_stable_tag }} \
             ${{ inputs.container_repo_tag }}

@@ -155,8 +155,8 @@ jobs:
 
               ubuntu_version="24.04"
 
-              app_readme_file="${os_dist}-${os_version}-Readme.md"
-              app_sw_report_file_name="${os_dist}-${os_version}-Report.json"
+              app_readme_file="${os_dist}-${os_version}${arch_suffix}-Readme.md"
+              app_sw_report_file_name="${os_dist}-${os_version}${arch_suffix}-Report.json"
               app_working_dir="images/${os_dist}-${os_version}"
 
               container_repo_tag="${{ inputs.container_registry_account }}/${{ inputs.container_registry_repo }}:${os_dist}-${os_version}${arch_suffix}-${version_full}"

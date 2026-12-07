@@ -194,6 +194,7 @@ jobs:
       container_registry_name: ${{ needs.Trigger-CollectInformations.outputs.container_registry }}
       container_repo: ${{ needs.Trigger-CollectInformations.outputs.container_repo }}
       container_repo_tag: ${{ needs.Trigger-CollectInformations.outputs.container_repo_tag }}
+      container_stable_tag: ${{ needs.Trigger-CollectInformations.outputs.container_stable_tag }}
 
     secrets:
       container_registry_username: ${{ secrets.DOCKERHUB_USERNAME }}

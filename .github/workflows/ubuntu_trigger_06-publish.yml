@@ -1,5 +1,5 @@
 ---
-name: Ubuntu - Publish stable image tag
+name: Ubuntu - Trigger publish
 
 "on":
   workflow_call:
@@ -22,10 +22,6 @@ name: Ubuntu - Publish stable image tag
         required: true
       container_registry_password:
         required: true
-      cosign_private_key:
-        required: true
-      cosign_password:
-        required: true
 
 
 jobs:
@@ -46,56 +42,17 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
 
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-
-      - name: Install Cosign
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532  # v4.1.3
-
       - name: Verify image exists
-        env:
-          REGISTRY: ${{ inputs.container_registry_name }}
-          REPOSITORY: ${{ inputs.container_repo }}
-          SOURCE_TAG: ${{ inputs.container_repo_tag }}
-        shell: bash          
         run: |
           docker buildx imagetools inspect \
-            "${REGISTRY}/${REPOSITORY}:${SOURCE_TAG##*:}"
+            ${{ inputs.container_repo_tag }}
 
       - name: Promote image to stable tag
-        if: success() && inputs.container_stable_tag != ''
-        env:
-          REGISTRY: ${{ inputs.container_registry_name }}
-          REPOSITORY: ${{ inputs.container_repo }}
-          SOURCE_TAG: ${{ inputs.container_repo_tag }}
-          STABLE_TAG: ${{ inputs.container_stable_tag }}
+        if: success()
         shell: bash
         run: |
-          set -euo pipefail
-
-          docker buildx imagetools create -t "${REGISTRY}/${REPOSITORY}:${STABLE_TAG}" "${REGISTRY}/${REPOSITORY}:${SOURCE_TAG##*:}"
-
-      - name: Sign stable image manifest
-        if: success() && inputs.container_stable_tag != ''
-        id: sign-stable
-        shell: bash
-        env:
-          REGISTRY: ${{ inputs.container_registry_name }}
-          REPOSITORY: ${{ inputs.container_repo }}
-          STABLE_TAG: ${{ inputs.container_stable_tag }}
-          COSIGN_PRIVATE_KEY: ${{ secrets.cosign_private_key }}
-          COSIGN_PASSWORD: ${{ secrets.cosign_password }}
-        run: |
-          set -euo pipefail
-
-          stable_image="${REGISTRY}/${REPOSITORY}:${STABLE_TAG}"
-          digest="$(docker buildx imagetools inspect "${stable_image}" | awk '/^Digest:/ { print $2; exit }')"
-          if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
-            echo "::error::Could not resolve a valid digest for ${stable_image}."
-            exit 1
-          fi
-
-          image="${REGISTRY}/${REPOSITORY}@${digest}"
-          cosign sign --new-bundle-format=true --use-signing-config=false --yes --key env://COSIGN_PRIVATE_KEY "${image}"
-
-          cosign verify --key cosign.pub --output text "${image}"
+          # Preserve the source manifest digest so its existing signature remains valid.
+          docker buildx imagetools create \
+            --prefer-index=false \
+            -t ${{ inputs.container_repo }}:${{ inputs.container_stable_tag }} \
+            ${{ inputs.container_repo_tag }}

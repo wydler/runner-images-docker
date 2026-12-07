@@ -3,14 +3,8 @@ name: Ubuntu - Build docker image for Ubuntu Slim
 
 "on":
   workflow_dispatch:
-    inputs:
-      ubuntu-version:
-        description: Ubuntu version to release
-        type: choice
-        required: true
-        default: '24.04'
-        options:
-          - '24.04'
+
+
 permissions:
   contents: read
 
@@ -22,7 +16,7 @@ env:
   REGISTRY_ACCOUNT: ${{ vars.REGISTRY_ACCOUNT }}
   REGISTRY_REPO: ${{ vars.REGISTRY_REPO }}
   REGISTRY_REPO_TAG_CACHE_NAME: ${{ vars.REGISTRY_REPO_TAG_CACHE_NAME }}
-  REGISTRY_ARCHITECTURES: ${{ vars.REGISTRY_ARCHITECTURES }}
+  REGISTRY_PLATFORMS: ${{ vars.REGISTRY_PLATFORMS }}
 
 
 concurrency:
@@ -48,7 +42,7 @@ jobs:
             REGISTRY_ACCOUNT \
             REGISTRY_REPO \
             REGISTRY_REPO_TAG_CACHE_NAME \
-            REGISTRY_ARCHITECTURES
+            REGISTRY_PLATFORMS
           do
             if [[ -z "${!var}" ]]; then
               echo "::error::Repository variable '$var' is missing."
@@ -63,7 +57,7 @@ jobs:
       - name: Assign ENV variable to workflow variable
         id: env
         run: |
-          echo "OS=$OS" >> $GITHUB_OUTPUT
+           echo "OS=$OS" >> $GITHUB_OUTPUT
 
     outputs:
       os: ${{ steps.env.outputs.OS }}
@@ -79,12 +73,12 @@ jobs:
     uses: ./.github/workflows/ubuntu_trigger_01-collect-metadata.yml
     with:
       os: ${{ needs.Set-Variables.outputs.os }}
-      ubuntu_version: ${{ inputs.ubuntu-version }}
-      architectures: ${{ vars.REGISTRY_ARCHITECTURES }}
+      arch: ${{ vars.REGISTRY_PLATFORMS }}
       container_registry: ${{ vars.REGISTRY }}
       container_registry_account: ${{ vars.REGISTRY_ACCOUNT }}
       container_registry_repo: ${{ vars.REGISTRY_REPO }}
       container_registry_repo_tag_cache_name: ${{ vars.REGISTRY_REPO_TAG_CACHE_NAME }}
+      container_platform: ${{ vars.REGISTRY_PLATFORMS }}
 
 
   Trigger-ImageBuilder:
@@ -100,25 +94,22 @@ jobs:
       gh_tag: ${{ needs.Trigger-CollectInformations.outputs.gh_tag }}
       gh_release_no: ${{ needs.Trigger-CollectInformations.outputs.gh_release_no }}
       gh_pr_commit_message: ${{ needs.Trigger-CollectInformations.outputs.gh_pr_commit_message }}
-      runner_label: ${{ needs.Trigger-CollectInformations.outputs.runner_label }}
-      ubuntu_version: ${{ inputs.ubuntu-version }}
-      architectures: ${{ needs.Trigger-CollectInformations.outputs.container_architectures }}
       app_working_dir: ${{ needs.Trigger-CollectInformations.outputs.app_working_dir }}
-      app_sw_report_artifact_name: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_artifact_name }}
-      app_sw_report_file_pattern: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_file_pattern }}
-      container_registry_name: ${{ needs.Trigger-CollectInformations.outputs.container_registry }}
-      container_repo: ${{ needs.Trigger-CollectInformations.outputs.container_repo }}
+      ubuntu_version: ${{ needs.Trigger-CollectInformations.outputs.ubuntu_version }}
+      app_sw_report_file_name: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_file_name }}
+      app_readme_file: ${{ needs.Trigger-CollectInformations.outputs.app_readme_file }}
+      container_registry: ${{ needs.Trigger-CollectInformations.outputs.container_registry }}
       container_repo_tag: ${{ needs.Trigger-CollectInformations.outputs.container_repo_tag }}
       container_repo_cache_tag: ${{ needs.Trigger-CollectInformations.outputs.container_repo_cache_tag }}
-      container_platforms: ${{ needs.Trigger-CollectInformations.outputs.container_platforms }}
+      container_platform: ${{ needs.Trigger-CollectInformations.outputs.container_platform }}
 
     secrets:
       gh_app_rid_id: ${{ secrets.GH_APP_RID_ID }}
-      gh_app_rid_private_key: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
+      gh_app_rid_pk: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
       container_registry_username: ${{ secrets.DOCKERHUB_USERNAME }}
       container_registry_password: ${{ secrets.DOCKERHUB_TOKEN }}
-      cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-      cosign_password: ${{ secrets.COSIGN_PASSWORD }}
+      cosign_private_key: ${{ secrets.cosign_private_key }}
+      cosign_password: ${{ secrets.cosign_password }}
 
 
   Trigger-SoftwareReport:
@@ -133,13 +124,13 @@ jobs:
     with:
       gh_branch_name: ${{ needs.Trigger-CollectInformations.outputs.gh_branch_name }}
       gh_tag: ${{ needs.Trigger-CollectInformations.outputs.gh_tag }}
-      app_sw_report_artifact_name: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_artifact_name }}
-      app_sw_report_json_pattern: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_json_pattern }}
+      app_swrp_file_name: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_file_name }}
+      app_readme_file: ${{ needs.Trigger-CollectInformations.outputs.app_readme_file }}
       app_working_dir: ${{ needs.Trigger-CollectInformations.outputs.app_working_dir }}
 
     secrets:
       gh_app_rid_id: ${{ secrets.GH_APP_RID_ID }}
-      gh_app_rid_private_key: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
+      gh_app_rid_pk: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
 
 
   Trigger-PullRequest:
@@ -164,7 +155,7 @@ jobs:
 
     secrets:
       gh_app_rid_id: ${{ secrets.GH_APP_RID_ID }}
-      gh_app_rid_private_key: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
+      gh_app_rid_pk: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
 
 
   Trigger-Release:
@@ -182,12 +173,11 @@ jobs:
       gh_tag: ${{ needs.Trigger-CollectInformations.outputs.gh_tag }}
       gh_release_title: ${{ needs.Trigger-CollectInformations.outputs.gh_release_title }}
       gh_release_body: ${{ needs.Trigger-SoftwareReport.outputs.app_swrp_difference_body }}
-      app_sw_report_artifact_name: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_artifact_name }}
-      app_sw_report_json_pattern: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_json_pattern }}
+      app_swrp_file_name: ${{ needs.Trigger-CollectInformations.outputs.app_sw_report_file_name }}
 
     secrets:
       gh_app_rid_id: ${{ secrets.GH_APP_RID_ID }}
-      gh_app_rid_private_key: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
+      gh_app_rid_pk: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
 
 
   Trigger-Publish:
@@ -209,8 +199,6 @@ jobs:
     secrets:
       container_registry_username: ${{ secrets.DOCKERHUB_USERNAME }}
       container_registry_password: ${{ secrets.DOCKERHUB_TOKEN }}
-      cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-      cosign_password: ${{ secrets.COSIGN_PASSWORD }}
 
 
   Trigger-CleanupOnFailure:
@@ -221,9 +209,8 @@ jobs:
       - Trigger-PullRequest
       - Trigger-Release
 
-    if: >-
+    if: >
       always() &&
-      needs.Trigger-CollectInformations.result == 'success' &&
       (
         needs.Trigger-ImageBuilder.result != 'success' ||
         needs.Trigger-SoftwareReport.result != 'success' ||
@@ -237,11 +224,13 @@ jobs:
     uses: ./.github/workflows/ubuntu_trigger_07-cleanup-on-error.yml
     with:
       gh_branch_name: ${{ needs.Trigger-CollectInformations.outputs.gh_branch_name }}
+      gh_tag: ${{ needs.Trigger-CollectInformations.outputs.gh_tag }}
+      gh_release_no: ${{ needs.Trigger-CollectInformations.outputs.gh_release_no }}
       container_repo: ${{ needs.Trigger-CollectInformations.outputs.container_repo }}
       container_repo_tag: ${{ needs.Trigger-CollectInformations.outputs.container_repo_tag }}
 
     secrets:
       gh_app_rid_id: ${{ secrets.GH_APP_RID_ID }}
-      gh_app_rid_private_key: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
+      gh_app_rid_pk: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
       container_registry_username: ${{ secrets.DOCKERHUB_USERNAME }}
       container_registry_password: ${{ secrets.DOCKERHUB_TOKEN }}

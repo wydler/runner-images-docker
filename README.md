@@ -19,23 +19,15 @@ To build a VM machine from this repo's source, see the [instructions](docs/creat
 
 ## Available Images
 
-| Image | Architecture | YAML Label | Included Software |
-| --------------------|--------------|---------------------|------------------|
-| Ubuntu 26.04<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fubuntu26.json) | x64 | `ubuntu-latest` or `ubuntu-26.04` | [ubuntu-26.04] |
-| Ubuntu 26.04 Arm64<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fubuntu26-arm64.json) | arm64 | `ubuntu-26.04-arm` | [ubuntu-26.04-arm64] |
-| Ubuntu 24.04<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fubuntu24.json) | x64 | `ubuntu-24.04` | [ubuntu-24.04] |
-| Ubuntu 24.04 Arm64<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fubuntu24-arm64.json) | arm64 | `ubuntu-24.04-arm` | [ubuntu-24.04-arm64] |
-| Ubuntu 22.04<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fubuntu22.json) | x64 | `ubuntu-22.04` | [ubuntu-22.04] |
-| Ubuntu 22.04 Arm64<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fubuntu22-arm64.json) | arm64 | `ubuntu-22.04-arm` | [ubuntu-22.04-arm64] |
-| Ubuntu Slim<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fubuntu-slim.json) | x64 | `ubuntu-slim` | [ubuntu-slim] |
-| Xcode 27<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fxcode-27-arm64.json) | arm64 | `xcode-27` or `xcode-27-xlarge` | [xcode-27] |
-| macOS 26<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fmacos-26.json) | x64 | `macos-latest-large`, `macos-26-intel`, `macos-26-large` | [macOS-26] |
-| macOS 26 Arm64<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fmacos-26-arm64.json) | arm64 | `macos-latest`, `macos-26` or `macos-26-xlarge` | [macOS-26-arm64] |
-| macOS 15<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fmacos-15.json) | x64 | `macos-15-large`, or `macos-15-intel` | [macOS-15] |
-| macOS 15 Arm64<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fmacos-15-arm64.json) | arm64 | `macos-15`, or `macos-15-xlarge` | [macOS-15-arm64] |
-| Windows Server 2025<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fwin25-vs2026.json) | x64 | `windows-latest`, `windows-2025`, or `windows-2025-vs2026` | [windows-2025-vs2026] |
-| Windows Server 2022<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fwin22.json) | x64 | `windows-2022` | [windows-2022] |
-| Windows 11 Arm64 with Visual Studio 2026<br>![Endpoint Badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fhosted-runners-images-bot%2F79267492faab096d04cdd25ce7014cec%2Fraw%2Fwin11-vs2026-arm64.json) | arm64 | `windows-11-arm` or `windows-11-vs2026-arm` | [windows-11-vs2026-arm64] |
+| Image | Architecture | Included Software | Build Status |
+| --- | --- | --- | --- |
+| Ubuntu 26.04<br>[![Latest Ubuntu 26.04 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu26/*)](https://github.com/wydler/runner-images-docker/releases) | x64 | [ubuntu-26.04] | [![Build status of Ubuntu 26.04 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-26.04.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-26.04.yml) |
+| Ubuntu 26.04 Arm64<br>[![Latest Ubuntu 26.04 Arm64 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu26-arm64/*)](https://github.com/wydler/runner-images-docker/releases) | arm64 | [ubuntu-26.04-arm64] | [![Build status of Ubuntu 26.04 Arm64 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-26.04-arm64.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-26.04-arm64.yml) |
+| Ubuntu 24.04<br>[![Latest Ubuntu 24.04 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu24/*)](https://github.com/wydler/runner-images-docker/releases) | x64 | [ubuntu-24.04] | [![Build status of Ubuntu 24.04 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-24.04.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-24.04.yml) |
+| Ubuntu 24.04 Arm64<br>[![Latest Ubuntu 24.04 Arm64 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu24-arm64/*)](https://github.com/wydler/runner-images-docker/releases) | arm64 | [ubuntu-24.04-arm64] | [![Build status of Ubuntu 24.04 Arm64 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-24.04-arm64.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-24.04-arm64.yml) |
+| Ubuntu 22.04<br>[![Latest Ubuntu 22.04 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu22/*)](https://github.com/wydler/runner-images-docker/releases) | x64 | [ubuntu-22.04] | [![Build status of Ubuntu 22.04 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-22.04.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-22.04.yml) |
+| Ubuntu 22.04 Arm64<br>[![Latest Ubuntu 22.04 Arm64 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu22-arm64/*)](https://github.com/wydler/runner-images-docker/releases) | arm64 | [ubuntu-22.04-arm64] | [![Build status of Ubuntu 22.04 Arm64 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-22.04-arm64.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-22.04-arm64.yml) |
+| Ubuntu Slim<br>[![Latest Ubuntu Slim image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu-slim*)](https://github.com/wydler/runner-images-docker/releases) | x64 | [ubuntu-slim] | [![Build status of Ubuntu Slim container workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-slim.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-slim.yml) |
 
 ### Label scheme
 
@@ -50,14 +42,6 @@ To build a VM machine from this repo's source, see the [instructions](docs/creat
 [ubuntu-22.04]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2204-Readme.md
 [ubuntu-22.04-arm64]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2204-Arm64-Readme.md
 [ubuntu-slim]: https://github.com/actions/runner-images/blob/main/images/ubuntu-slim/ubuntu-slim-Readme.md
-[windows-2025-vs2026]: https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-VS2026-Readme.md
-[windows-2022]: https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md
-[windows-11-vs2026-arm64]: https://github.com/actions/runner-images/blob/main/images/windows/Windows11-VS2026-Arm64-Readme.md
-[macOS-15]: https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md
-[macOS-15-arm64]: https://github.com/actions/runner-images/blob/main/images/macos/macos-15-arm64-Readme.md
-[macOS-26]: https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md
-[macOS-26-arm64]: https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md
-[xcode-27]: https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md
 [self-hosted runners]: https://help.github.com/en/actions/hosting-your-own-runners
 
 ## Announcements
@@ -95,8 +79,8 @@ The `-latest` migration process is gradual and happens over 1-2 months in order 
 
 *How to best follow along with changes*
 
-1. Find the latest releases for this repository [here](https://github.com/actions/runner-images/releases).
-2. Subscribe to the releases coming out of this repository, instructions [here](https://docs.github.com/en/account-and-profile/managing-subscriptions-and-notifications-on-github/setting-up-notifications/configuring-notifications#configuring-your-watch-settings-for-an-individual-repository).
+1. Find the [latest releases](https://github.com/actions/runner-images/releases) for this repository.
+2. Subscribe to the releases coming out of this repository. See the [notification configuration instructions](https://docs.github.com/en/account-and-profile/managing-subscriptions-and-notifications-on-github/setting-up-notifications/configuring-notifications#configuring-your-watch-settings-for-an-individual-repository).
 3. Upcoming changes: A pre-release is created when the deployment of an image has started. As soon as the deployment is finished, the pre-release is converted to a release. If you have subscribed to releases, you will get notified of pre-releases as well.
 
    - You can also track upcoming changes using the [awaiting-deployment](https://github.com/actions/runner-images/labels/awaiting-deployment) label.
@@ -118,17 +102,17 @@ The `-latest` migration process is gradual and happens over 1-2 months in order 
 - Popular tools can have several versions installed side-by-side with the following strategy:
 
 | Tool name | Installation strategy |
-|-----------|-----------------------|
+| --- | --- |
 | Docker images | not more than 3 latest LTS OS\tool versions. New images or new versions of current images are added using the standard tool request process |
-| Java      | all LTS versions |
-| Node.js   | 3 latest LTS versions |
-| Go        | 3 latest minor versions |
+| Java | all LTS versions |
+| Node.js | 3 latest LTS versions |
+| Go | 3 latest minor versions |
 | Python <br/> Ruby | 5 most popular `major.minor` versions |
-| PyPy      | 3 most popular `major.minor` versions |
+| PyPy | 3 most popular `major.minor` versions |
 | .NET Core | 2 latest LTS versions and 1 latest version. For each feature version only latest patch is installed. Note for [Ubuntu images see details.](./docs/dotnet-ubuntu.md) |
 | GCC <br/> GNU Fortran <br/> Clang <br/> GNU C++ | 3 latest major versions |
 | Android NDK | 1 latest non-LTS, 2 latest LTS versions |
-| Xcode     | - only one major version of Xcode will be supported per macOS version <br/> - all minor versions of the supported major version will be available <br/> - beta and RC versions will be provided "as-is" in the latest available macOS image only no matter of beta/GA status of the image <br/> - when a new patch version is released, the previous patch version will be replaced |
+| Xcode | - only one major version of Xcode will be supported per macOS version <br/> - all minor versions of the supported major version will be available <br/> - beta and RC versions will be provided "as-is" in the latest available macOS image only no matter of beta/GA status of the image <br/> - when a new patch version is released, the previous patch version will be replaced |
 | Xcode Platforms | - only three major.minor versions of platform tools and simulator runtimes will be available for installed Xcode, including beta/RC versions |
 
 ### Package managers usage
@@ -137,13 +121,13 @@ We use third-party package managers to install software during the image generat
 > [!NOTE]
 > Third-party repositories are re-evaluated every year to identify if they are still useful and secure.
 
-| Operating system | Package manager                       | Third-party repos and packages |
-| :---             |        :---:                          |                           ---: |
-| Ubuntu           | [APT](https://wiki.debian.org/Apt)    | [docker](https://download.docker.com/linux/ubuntu) <br/> [Eclipse-Temurin (Adoptium)](https://packages.adoptium.net/artifactory/deb/) <br/> [Erlang](https://packages.erlang-solutions.com/ubuntu) <br/> [Firefox](https://ppa.launchpad.net/mozillateam/ppa/ubuntu) <br/> [git-lfs](https://packagecloud.io/install/repositories/github/git-lfs) <br/> [git](https://launchpad.net/~git-core/+archive/ubuntu/ppa) <br/> [Google Cloud CLI](https://packages.cloud.google.com/apt) <br/> [Heroku](https://cli-assets.heroku.com/channels/stable/apt) <br/> [HHvm](https://dl.hhvm.com/ubuntu) <br/> [MongoDB](https://repo.mongodb.org/apt/ubuntu) <br/> [Mono](https://download.mono-project.com/repo/ubuntu) <br/> [MS Edge](https://packages.microsoft.com/repos/edge) <br/> [PostgreSQL](https://apt.postgresql.org/pub/repos/apt/) <br/> [R](https://cloud.r-project.org/bin/linux/ubuntu)                                      |
-|                  | [pipx](https://pypa.github.io/pipx)   | ansible-core <br/>yamllint     |
-| Windows          | [Chocolatey](https://chocolatey.org)  | No third-party repos installed |
-| macOS            | [Homebrew](https://brew.sh)           | [aws-cli v2](https://github.com/aws/homebrew-tap) </br> [azure/bicep](https://github.com/Azure/homebrew-bicep) </br> [mongodb/brew](https://github.com/mongodb/homebrew-brew)                                                  |
-|                  | [pipx](https://pypa.github.io/pipx/)  | yamllint                       |
+| Operating system | Package manager | Third-party repos and packages |
+| :--- | :---: | ---: |
+| Ubuntu | [APT](https://wiki.debian.org/Apt) | [docker](https://download.docker.com/linux/ubuntu) <br/> [Eclipse-Temurin (Adoptium)](https://packages.adoptium.net/artifactory/deb/) <br/> [Erlang](https://packages.erlang-solutions.com/ubuntu) <br/> [Firefox](https://ppa.launchpad.net/mozillateam/ppa/ubuntu) <br/> [git-lfs](https://packagecloud.io/install/repositories/github/git-lfs) <br/> [git](https://launchpad.net/~git-core/+archive/ubuntu/ppa) <br/> [Google Cloud CLI](https://packages.cloud.google.com/apt) <br/> [Heroku](https://cli-assets.heroku.com/channels/stable/apt) <br/> [HHvm](https://dl.hhvm.com/ubuntu) <br/> [MongoDB](https://repo.mongodb.org/apt/ubuntu) <br/> [Mono](https://download.mono-project.com/repo/ubuntu) <br/> [MS Edge](https://packages.microsoft.com/repos/edge) <br/> [PostgreSQL](https://apt.postgresql.org/pub/repos/apt/) <br/> [R](https://cloud.r-project.org/bin/linux/ubuntu) |
+| | [pipx](https://pypa.github.io/pipx) | ansible-core <br/>yamllint |
+| Windows | [Chocolatey](https://chocolatey.org) | No third-party repos installed |
+| macOS | [Homebrew](https://brew.sh) | [aws-cli v2](https://github.com/aws/homebrew-tap) </br> [azure/bicep](https://github.com/Azure/homebrew-bicep) </br> [mongodb/brew](https://github.com/mongodb/homebrew-brew) |
+| | [pipx](https://pypa.github.io/pipx/) | yamllint |
 
 ### Image Deprecation Policy
 

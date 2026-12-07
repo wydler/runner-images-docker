@@ -16,29 +16,20 @@ name: Ubuntu - Trigger build Container Image
       gh_pr_commit_message:
         required: true
         type: string
-      runner_label:
+      app_working_dir:
         required: true
         type: string
       ubuntu_version:
         required: true
         type: string
-      architectures:
+      app_sw_report_file_name:
         required: true
         type: string
-      app_working_dir:
+      app_readme_file:
         required: true
         type: string
-      app_sw_report_artifact_name:
-        required: true
-        type: string
-      app_sw_report_file_pattern:
-        required: true
-        type: string
-      container_registry_name:
-        required: true
-        type: string
-      container_repo:
-        required: true
+      container_registry:
+        required: false
         type: string
       container_repo_tag:
         required: true
@@ -46,20 +37,20 @@ name: Ubuntu - Trigger build Container Image
       container_repo_cache_tag:
         required: true
         type: string
-      container_platforms:
+      container_platform:
         required: true
         type: string
     secrets:
       gh_app_rid_id:
         required: true
-      gh_app_rid_private_key:
+      gh_app_rid_pk:
         required: true
       container_registry_username:
         required: true
       container_registry_password:
         required: true
       cosign_private_key:
-        required: true
+         required: true
       cosign_password:
         required: true
 
@@ -77,7 +68,7 @@ jobs:
         id: generate-token
         with:
           client-id: "${{ secrets.gh_app_rid_id }}"
-          private-key: "${{ secrets.gh_app_rid_private_key }}"
+          private-key: "${{ secrets.gh_app_rid_pk }}"
 
       - name: Create a new branch
         uses: peterjgrainger/action-create-branch@4b81ce657e255acd677cc6c55c9c763654be3aef  # v4.0.0
@@ -88,7 +79,7 @@ jobs:
 
 
   Build-ContainerImage:
-    runs-on: [self-hosted, linux, "${{ inputs.runner_label }}"]
+    runs-on: ${{ inputs.app_working_dir == 'images/ubuntu-container' && fromJSON(format('["self-hosted","linux","x64","ubuntu-{0}"]', inputs.ubuntu_version)) || 'ubuntu-latest' }}
     needs:
       - Create-NewBranch
 
@@ -101,7 +92,7 @@ jobs:
         id: generate-token
         with:
           client-id: "${{ secrets.gh_app_rid_id }}"
-          private-key: "${{ secrets.gh_app_rid_private_key }}"
+          private-key: "${{ secrets.gh_app_rid_pk }}"
 
       - name: Checkout new created branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -118,68 +109,52 @@ jobs:
       - name: Login to Docker Hub
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:
-          registry: ${{ inputs.container_registry_name }}
+          registry: ${{ inputs.container_registry }}
           username: ${{ secrets.container_registry_username }}
           password: ${{ secrets.container_registry_password }}
 
       - name: Build and push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
         id: build
+        env:
+          BUILD_API_PAT: ${{ steps.generate-token.outputs.token }}
         with:
-          context: ${{ inputs.app_working_dir == 'images/ubuntu-container' && './images' || format('./{0}', inputs.app_working_dir) }}
+          context: ${{ inputs.app_working_dir == 'images/ubuntu-container' && './images' || format('./{0}/', inputs.app_working_dir) }}
           file: ./${{ inputs.app_working_dir }}/Dockerfile
           push: true
+          load: true
           build-args: |
-            ${{ inputs.app_working_dir == 'images/ubuntu-container' && format('UBUNTU_VERSION={0}', inputs.ubuntu_version) || '' }}
             IMAGE_VERSION=${{ inputs.gh_release_no }}
             IMAGE_OWNER=${{ github.repository_owner }}
-          secrets: |
-            api_pat=${{ steps.generate-token.outputs.token }}
-          tags: ${{ inputs.container_repo_tag }}
-          platforms: ${{ inputs.container_platforms }}
+            UBUNTU_VERSION=${{ inputs.ubuntu_version }}
+          secret-envs: api_pat=BUILD_API_PAT
+          tags: ${{ inputs.container_registry }}/${{ inputs.container_repo_tag }}
+          platforms: ${{ inputs.container_platform }}
           cache-from: type=registry,ref=${{ inputs.container_repo_cache_tag }}
           cache-to: type=registry,ref=${{ inputs.container_repo_cache_tag }},mode=max
 
-      - name: Test and generate reports for each architecture
+      - name: Test the new image
+        if: inputs.app_working_dir != 'images/ubuntu-container'
         shell: bash
         working-directory: ${{ inputs.app_working_dir }}
         run: |
-          set -euo pipefail
-
-          IFS=',' read -r -a architectures <<< "${ARCHITECTURES}"
-          remote_image="${CONTAINER_REGISTRY_NAME}/${CONTAINER_REPO_TAG}"
-
-          for architecture in "${architectures[@]}"; do
-            architecture="${architecture//[[:space:]]/}"
-            platform="linux/${architecture}"
-
-            echo "Pulling ${remote_image} for ${platform}..."
-            docker pull --platform "${platform}" "${remote_image}"
-
-            if [[ "${APP_WORKING_DIR}" == "images/ubuntu-container" ]]; then
-              local_image="ubuntu-container:${UBUNTU_VERSION}-${architecture}"
-              docker tag "${remote_image}" "${local_image}"
-
-              SKIP_BUILD=true \
-                bash test.sh "${UBUNTU_VERSION}" "${architecture}" "${local_image}"
-              bash generate-software-report.sh "${local_image}" .
-            else
-              local_image="ubuntu-slim:${architecture}"
-              docker tag "${remote_image}" "${local_image}"
-
-              bash test.sh "${local_image}"
-              bash generate-software-report.sh "${local_image}" "${architecture}"
-            fi
-          done
+          # Execute the container validation tests
+          bash test.sh "$docker_tag"
         env:
-          GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
-          IMAGE_VERSION: ${{ inputs.gh_release_no }}
-          IMAGE_OWNER: ${{ github.repository_owner }}
-          UBUNTU_VERSION: ${{ inputs.ubuntu_version }}
-          ARCHITECTURES: ${{ inputs.architectures }}
-          CONTAINER_REGISTRY_NAME: ${{ inputs.container_registry_name }}
-          CONTAINER_REPO_TAG: ${{ inputs.container_repo_tag }}
-          APP_WORKING_DIR: ${{ inputs.app_working_dir }}
+          docker_tag: "${{ inputs.container_repo_tag }}"
+
+      - name: Test Ubuntu container
+        if: inputs.app_working_dir == 'images/ubuntu-container'
+        shell: bash
+        working-directory: images/ubuntu-container
+        env:
+          DOCKER_TAG: ${{ inputs.container_registry }}/${{ inputs.container_repo_tag }}
+          TEST_UBUNTU_VERSION: ${{ inputs.ubuntu_version }}
+          TEST_ARCH: ${{ inputs.container_platform }}
+          TEST_IMAGE: ubuntu-container:${{ inputs.ubuntu_version }}-${{ inputs.container_platform }}
+        run: |
+          docker tag "$DOCKER_TAG" "$TEST_IMAGE"
+          SKIP_BUILD=true bash test.sh "$TEST_UBUNTU_VERSION" "$TEST_ARCH" "$TEST_IMAGE"
 
       - name: Install Cosign
         uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532  # v4.1.3
@@ -197,7 +172,7 @@ jobs:
             --new-bundle-format=true \
             --use-signing-config=false \
             --yes \
-            --key env://COSIGN_PRIVATE_KEY ${{ inputs.container_registry_name }}/${{ inputs.container_repo }}@${{ steps.build.outputs.digest }}
+            --key env://COSIGN_PRIVATE_KEY ${{ inputs.container_registry }}/${{ inputs.container_repo_tag }}@${{ steps.build.outputs.digest }}
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.cosign_private_key }}
           COSIGN_PASSWORD: ${{ secrets.cosign_password }}
@@ -208,7 +183,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          IMAGE="${{ inputs.container_registry_name }}/${{ inputs.container_repo }}@${{ steps.build.outputs.digest }}"
+          IMAGE="${{ inputs.container_registry }}/${{ inputs.container_repo_tag }}@${{ steps.build.outputs.digest }}"
 
           for i in {1..12}; do
             echo "Verification attempt ${i}/12..."
@@ -232,13 +207,37 @@ jobs:
       - name: Show Cosign artifact tree
         shell: bash
         run: |
-          cosign tree ${{ inputs.container_registry_name }}/${{ inputs.container_repo }}@${{ steps.build.outputs.digest }}
+          cosign tree ${{ inputs.container_registry }}/${{ inputs.container_repo_tag }}@${{ steps.build.outputs.digest }}
 
-      - name: Upload architecture-specific software reports
+      - name: Generating software report
+        if: inputs.app_working_dir != 'images/ubuntu-container'
+        shell: bash
+        run: |
+          # Change to the image-specific working directory that contains the report generation scripts
+          cd ./${{ inputs.app_working_dir }}/
+
+          # Generate a software inventory report for the newly built container image.
+          # The report is later used for release notes and change tracking between image versions.
+          bash generate-software-report.sh "$docker_tag" "$container_arch"
+        env:
+          docker_tag: "${{ inputs.container_repo_tag }}"
+          container_arch: "${{ inputs.container_platform }}"
+
+      - name: Generate Ubuntu 26.04 container software report
+        if: inputs.app_working_dir == 'images/ubuntu-container'
+        shell: bash
+        working-directory: ${{ inputs.app_working_dir }}
+        env:
+          DOCKER_TAG: ${{ inputs.container_registry }}/${{ inputs.container_repo_tag }}
+          REPORT_README: ${{ inputs.app_readme_file }}
+          REPORT_JSON: ${{ inputs.app_sw_report_file_name }}
+        run: bash generate-software-report.sh "$DOCKER_TAG" . "$REPORT_README" "$REPORT_JSON"
+
+      - name: Upload file ${{ inputs.app_sw_report_file_name }} to artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: ${{ inputs.app_sw_report_artifact_name }}
-          path: ./${{ inputs.app_working_dir }}/${{ inputs.app_sw_report_file_pattern }}
+          name: ${{ inputs.app_sw_report_file_name }}
+          path: ./${{ inputs.app_working_dir }}/${{ inputs.app_sw_report_file_name }}
           if-no-files-found: error
           overwrite: true
           retention-days: 1

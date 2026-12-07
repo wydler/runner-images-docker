@@ -32,23 +32,25 @@ jobs:
   prepare:
     name: Prepare Test Matrix
     runs-on: ubuntu-slim
+
     outputs:
       architectures: ${{ steps.set-architectures.outputs.json }}
+
     steps:
-      - name: Validate REGISTRY_ARCHITECTURES
+      - name: Validate REGISTRY_PLATFORMS
         id: set-architectures
         shell: bash
         env:
-          REGISTRY_ARCHITECTURES: ${{ vars.REGISTRY_ARCHITECTURES }}
+          REGISTRY_PLATFORMS: ${{ vars.REGISTRY_PLATFORMS }}
         run: |
           set -euo pipefail
 
-          if [[ -z "${REGISTRY_ARCHITECTURES}" ]]; then
-            echo "::error::Repository variable REGISTRY_ARCHITECTURES is required."
+          if [[ -z "${REGISTRY_PLATFORMS}" ]]; then
+            echo "::error::Repository variable REGISTRY_PLATFORMS is required."
             exit 1
           fi
 
-          IFS=',' read -r -a requested_architectures <<< "${REGISTRY_ARCHITECTURES}"
+          IFS=',' read -r -a requested_architectures <<< "${REGISTRY_PLATFORMS}"
           architectures=()
 
           for architecture in "${requested_architectures[@]}"; do
@@ -56,13 +58,13 @@ jobs:
             case "${architecture}" in
               amd64|arm64) ;;
               *)
-                echo "::error::Unsupported architecture in REGISTRY_ARCHITECTURES: ${architecture}"
+                echo "::error::Unsupported architecture in REGISTRY_PLATFORMS: ${architecture}"
                 exit 1
                 ;;
             esac
 
             if [[ " ${architectures[*]} " == *" ${architecture} "* ]]; then
-              echo "::error::Duplicate architecture in REGISTRY_ARCHITECTURES: ${architecture}"
+              echo "::error::Duplicate architecture in REGISTRY_PLATFORMS: ${architecture}"
               exit 1
             fi
 
@@ -91,7 +93,6 @@ jobs:
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4.4.0
-        if: matrix.arch == 'arm64'
 
       - name: Generate app token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0

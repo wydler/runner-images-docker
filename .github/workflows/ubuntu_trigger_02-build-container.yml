@@ -242,12 +242,19 @@ jobs:
           overwrite: true
           retention-days: 1
 
+      - name: Generate app token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        id: generate-token-commit
+        with:
+          client-id: "${{ secrets.gh_app_rid_id }}"
+          private-key: "${{ secrets.gh_app_rid_pk }}"
+
       - name: Commit & Push changes
         uses: actions-js/push@968f4695ca558093eadb24ad83cc5891f47e0cdc  # v1.6
         with:
           branch: ${{ inputs.gh_branch_name }}
-          github_token: ${{ steps.generate-token.outputs.token }}
+          github_token: ${{ steps.generate-token-commit.outputs.token }}
           message: ${{ inputs.gh_pr_commit_message }}
           force: true
-          author_name: "${{ steps.generate-token.outputs.app-slug }}[bot]"
-          author_email: "${{ steps.generate-token.outputs.app-slug }}[bot]@users.noreply.github.com"
+          author_name: "${{ steps.generate-token-commit.outputs.app-slug }}[bot]"
+          author_email: "${{ steps.generate-token-commit.outputs.app-slug }}[bot]@users.noreply.github.com"

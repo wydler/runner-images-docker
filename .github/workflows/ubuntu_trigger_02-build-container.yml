@@ -93,12 +93,14 @@ jobs:
         with:
           client-id: "${{ secrets.gh_app_rid_id }}"
           private-key: "${{ secrets.gh_app_rid_pk }}"
+          
 
       - name: Checkout new created branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: releases/${{ inputs.gh_tag }}
           token: ${{ steps.generate-token.outputs.token }}
+          persist-credentials: false  # https://github.com/orgs/community/discussions/179107          
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4.4.0

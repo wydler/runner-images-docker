@@ -14,39 +14,33 @@
 
 ## About
 
-This repository contains the source code used to create the VM images for [GitHub-hosted runners](https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners) used for Actions, as well as for [Microsoft-hosted agents](https://docs.microsoft.com/en-us/azure/devops/pipelines/agents/hosted?view=azure-devops#use-a-microsoft-hosted-agent) used for Azure Pipelines.
-To build a VM machine from this repo's source, see the [instructions](docs/create-image-and-azure-resources.md).
+This repository contains the source code and build workflows for Ubuntu runner container images. The current automated builds publish Ubuntu 22.04, 24.04, 26.04 and Ubuntu Slim images for the x64/amd64 architecture.
+To build an Ubuntu container image locally or in a container-based workflow, see [the Ubuntu container documentation](images/ubuntu-container/README.md).
 
 ## Available Images
 
 | Image | Architecture | Included Software | Build Status |
 | --- | --- | --- | --- |
 | Ubuntu 26.04<br>[![Latest Ubuntu 26.04 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu26/*)](https://github.com/wydler/runner-images-docker/releases) | x64 | [ubuntu-26.04] | [![Build status of Ubuntu 26.04 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-26.04.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-26.04.yml) |
-| Ubuntu 26.04 Arm64<br>[![Latest Ubuntu 26.04 Arm64 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu26-arm64/*)](https://github.com/wydler/runner-images-docker/releases) | arm64 | [ubuntu-26.04-arm64] | [![Build status of Ubuntu 26.04 Arm64 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-26.04-arm64.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-26.04-arm64.yml) |
 | Ubuntu 24.04<br>[![Latest Ubuntu 24.04 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu24/*)](https://github.com/wydler/runner-images-docker/releases) | x64 | [ubuntu-24.04] | [![Build status of Ubuntu 24.04 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-24.04.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-24.04.yml) |
-| Ubuntu 24.04 Arm64<br>[![Latest Ubuntu 24.04 Arm64 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu24-arm64/*)](https://github.com/wydler/runner-images-docker/releases) | arm64 | [ubuntu-24.04-arm64] | [![Build status of Ubuntu 24.04 Arm64 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-24.04-arm64.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-24.04-arm64.yml) |
 | Ubuntu 22.04<br>[![Latest Ubuntu 22.04 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu22/*)](https://github.com/wydler/runner-images-docker/releases) | x64 | [ubuntu-22.04] | [![Build status of Ubuntu 22.04 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-22.04.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-22.04.yml) |
-| Ubuntu 22.04 Arm64<br>[![Latest Ubuntu 22.04 Arm64 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu22-arm64/*)](https://github.com/wydler/runner-images-docker/releases) | arm64 | [ubuntu-22.04-arm64] | [![Build status of Ubuntu 22.04 Arm64 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-22.04-arm64.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-22.04-arm64.yml) |
 | Ubuntu Slim<br>[![Latest Ubuntu Slim image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu-slim*)](https://github.com/wydler/runner-images-docker/releases) | x64 | [ubuntu-slim] | [![Build status of Ubuntu Slim container workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-slim.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-slim.yml) |
 
 ### Label scheme
 
-- In general the `-latest` label is used for the latest OS image version that is GA.
-- Before moving the `-latest` label to a new OS version we will announce the change and give sufficient lead time for users to update their workflows.
-- The `-xlarge` and `-large` suffixes are unique to macOS images and are only available for GitHub Actions. Learn more about [GitHub Actions larger runners](https://docs.github.com/en/actions/reference/runners/larger-runners#available-macos-larger-runners-and-labels).
+- Versioned tags use the format `ubuntu26-YYYYMMDD.NNNN.1`, `ubuntu24-YYYYMMDD.NNNN.1`, `ubuntu22-YYYYMMDD.NNNN.1`, or `ubuntu-slim-YYYYMMDD.NNNN.1`.
+- Stable tags use `ubuntu26-latest`, `ubuntu24-latest`, `ubuntu22-latest`, or `ubuntu-slim-latest`.
+- The current automated builds publish x64/amd64 container images.
 
-[ubuntu-26.04]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2604-Readme.md
-[ubuntu-26.04-arm64]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2604-Arm64-Readme.md
-[ubuntu-24.04]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md
-[ubuntu-24.04-arm64]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Arm64-Readme.md
-[ubuntu-22.04]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2204-Readme.md
-[ubuntu-22.04-arm64]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2204-Arm64-Readme.md
-[ubuntu-slim]: https://github.com/actions/runner-images/blob/main/images/ubuntu-slim/ubuntu-slim-Readme.md
+[ubuntu-26.04]: ./images/ubuntu-container/Ubuntu2604-Readme.md
+[ubuntu-24.04]: ./images/ubuntu-container/Ubuntu2404-Readme.md
+[ubuntu-22.04]: ./images/ubuntu-container/Ubuntu2204-Readme.md
+[ubuntu-slim]: ./images/ubuntu-slim/ubuntu-slim-Readme.md
 [self-hosted runners]: https://help.github.com/en/actions/hosting-your-own-runners
 
 ## Announcements
 
-See notable upcoming changes by viewing issues with the [Announcement](https://github.com/actions/runner-images/labels/Announcement) label.
+See notable upcoming changes and image updates in the repository [releases](https://github.com/wydler/runner-images-docker/releases).
 
 ## Image Definitions
 
@@ -71,19 +65,17 @@ latest 2 versions of an OS.
 
 #### Latest Migration Process
 
-GitHub Actions and Azure DevOps use the `-latest` YAML label (ex: `ubuntu-latest`, `windows-latest`, and `macos-latest`). These labels point towards the newest stable OS version available.
-
-The `-latest` migration process is gradual and happens over 1-2 months in order to allow customers to adapt their workflows to the newest OS version. During this process, any workflow using the `-latest` label, may see changes in the OS version in their workflows or pipelines. To avoid unwanted migration, users can specify a specific OS version in the yaml file (ex: macos-15, windows-2022, ubuntu-22.04).
+Container workflows use versioned tags and stable `-latest` tags, for example `ubuntu26-latest` and `ubuntu-slim-latest`. Pin a workflow to a versioned tag when you need an exact image revision.
 
 ## Image Releases
 
 *How to best follow along with changes*
 
-1. Find the [latest releases](https://github.com/actions/runner-images/releases) for this repository.
+1. Find the [latest releases](https://github.com/wydler/runner-images-docker/releases) for this repository.
 2. Subscribe to the releases coming out of this repository. See the [notification configuration instructions](https://docs.github.com/en/account-and-profile/managing-subscriptions-and-notifications-on-github/setting-up-notifications/configuring-notifications#configuring-your-watch-settings-for-an-individual-repository).
 3. Upcoming changes: A pre-release is created when the deployment of an image has started. As soon as the deployment is finished, the pre-release is converted to a release. If you have subscribed to releases, you will get notified of pre-releases as well.
 
-   - You can also track upcoming changes using the [awaiting-deployment](https://github.com/actions/runner-images/labels/awaiting-deployment) label.
+   - You can also track builds from the [Ubuntu image workflows](https://github.com/wydler/runner-images-docker/actions).
 4. For high impact changes, we will post these in advance to the GitHub Changelog on our [blog](https://github.blog/changelog/) and on [X](https://x.com/GHchangelog).
    - Ex: breaking changes, GA or deprecation of images
 
@@ -155,7 +147,7 @@ In general, these are the guidelines we follow when deciding what to pre-install
 
 ## How to Interact with the Repo
 
-- **Issues**: To file a bug report, or request tools to be added/updated, please [open an issue using the appropriate template](https://github.com/actions/runner-images/issues/new/choose)
+- **Issues**: To file a bug report or request tools to be added or updated, [open an issue](https://github.com/wydler/runner-images-docker/issues/new/choose).
 - **Discussions**: If you want to share your thoughts about image configuration, installed software, or bring a new idea, please create a [new discussion](https://github.com/orgs/community/discussions/new?category=actions). Before making a new discussion, please make sure no similar topics were created earlier in the [actions category](https://github.com/orgs/community/discussions/categories/actions).
 - For general questions about using the runner images or writing your Actions workflow, please open requests in the [GitHub Community discussion Actions category](https://github.com/orgs/community/discussions/categories/actions).
 
@@ -194,7 +186,7 @@ rm cosign.pub
 {
   "critical": {
     "identity": {
-      "docker-reference": "docker.io/wydler/runner-images-docker:ubuntu-26.04-20261130.0"
+      "docker-reference": "docker.io/wydler/runner-images-docker:ubuntu26-<VERSION>"
     },
     "image": {
       "docker-manifest-digest": "sha256:..."
@@ -215,34 +207,28 @@ For more information about Cosign and signature verification, see the [Sigstore 
 ## FAQs
 
 <details>
-   <summary><b><i>What images are available for GitHub Actions and Azure DevOps?</b></i></summary>
+   <summary><b><i>Which container images are currently available?</b></i></summary>
 
-The availability of images for GitHub Actions and Azure DevOps is the same. However, deprecation policies may differ. See documentation for more details:
-
-- [GitHub Actions](https://docs.github.com/en/free-pro-team@latest/actions/reference/specifications-for-github-hosted-runners#supported-runners-and-hardware-resources)
-- [Azure DevOps](https://docs.microsoft.com/en-us/azure/devops/pipelines/agents/hosted?view=azure-devops&tabs=yaml#software)
+The automated builds currently publish Ubuntu 22.04, 24.04, 26.04 and Ubuntu Slim container images for x64/amd64. Versioned tags and stable `-latest` tags are listed in [Available Images](#available-images).
 
 </details>
 
 <details>
    <summary><b><i>What image version is used in my build?</b></i></summary>
 
-Usually, image deployment takes 2-3 days, and documentation in the `main` branch is only updated when deployment is finished. To find out which image version and what software versions are used in a specific build, see `Set up job` (GitHub Actions) or `Initialize job` (Azure DevOps) step log.
-<img width="1440" alt="actions-runner-image" src="https://github.com/actions/runner-images/assets/88318005/922a8bf5-3e4d-4265-9527-b3b51e6bf9c8">
+   Use a versioned image tag to keep the build reproducible. The matching software inventory is available in the [Ubuntu container reports](images/ubuntu-container/) and the [Ubuntu Slim report](images/ubuntu-slim/ubuntu-slim-Readme.md). The latest published versions are listed in [GitHub Releases](https://github.com/wydler/runner-images-docker/releases).
 </details>
 
 <details>
    <summary><b><i>Looking for other Linux distributions?</b></i></summary>
 
-We do not plan to offer other Linux distributions. We recommend using Docker if you'd like to build using other distributions with the hosted runner images. Alternatively, you can leverage [self-hosted runners] and fully customize your VM image to your needs.
+   The automated container builds support Ubuntu releases only. Create a custom container from [the Ubuntu Slim Dockerfile](images/ubuntu-slim/Dockerfile) or the container documentation if you need additional distributions or packages.
 </details>
 
 <details>
-   <summary><b><i>How do I contribute to the macOS source?</b></i></summary>
+   <summary><b><i>Does this repository build macOS or Windows container images?</b></i></summary>
 
-macOS source lives in this repository and is available for everyone. However, macOS image-generation CI doesn't support external contributions yet so we are not able to accept pull-requests for now.
-
-We are in the process of preparing macOS CI to accept contributions. Until then, we appreciate your patience and ask you to continue to make tool requests by filing issues.
+   No. macOS and Windows source files are retained from the upstream runner-images repository, but this repository's active container workflows currently build Ubuntu-based images only.
 </details>
 
 <details>

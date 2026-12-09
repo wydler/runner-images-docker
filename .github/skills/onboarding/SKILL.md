@@ -1,10 +1,10 @@
 ---
 name: onboarding
-description: 'Interactive, guided onboarding for the actions/runner-images repository. Use when a user wants to start onboarding, onboard, ramp up, get started, take a repo tour, learn the codebase or architecture, understand how runner images are built, or explore the project step by step. Trigger phrases: "Start onboarding", "onboard me", "give me a tour", "help me get started", "explain this repo", "where do I begin".'
+description: 'Interactive, guided onboarding for the Ubuntu runner container images repository. Use when a user wants to start onboarding, onboard, ramp up, get started, take a repo tour, learn the codebase or architecture, understand how runner images are built, or explore the project step by step. Trigger phrases: "Start onboarding", "onboard me", "give me a tour", "help me get started", "explain this repo", "where do I begin".'
 argument-hint: '[optional: a topic to jump to, e.g. "build system" or "adding a tool"]'
 ---
 
-# Onboarding: actions/runner-images
+# Onboarding: Ubuntu runner containers
 
 Guide a newcomer through this repository interactively. You (the agent) act as a mentor:
 explain one step at a time, point to **real files in this repo**, pause for a checkpoint
@@ -84,8 +84,7 @@ Give the big picture before details:
 
 - The active automated builds publish Ubuntu container images for Ubuntu 22.04, 24.04, 26.04,
   and Ubuntu Slim.
-- Windows and macOS sources are retained from upstream, but they are not published by the active
-  container workflows.
+- Windows and macOS images are not built or published by this repository.
 - The Ubuntu container flow copies upstream installers and toolsets into a Docker base image,
   applies container-specific overlays, runs validation, generates a software report, signs the
   image, and publishes versioned and stable tags.
@@ -107,7 +106,7 @@ Open folders as you go so the structure feels real:
 - `helpers/` contains JSON schema validation and software-report modules used by container workflows.
 - `docs/` contains build and topic documentation.
 - `schemas/` holds JSON schemas, such as the toolset schema.
-- `.github/workflows/` contains CI workflows (per-image builds, linting, tests, schema/version checks).
+- `.github/workflows/` contains CI workflows (per-image builds, linting, tests, and schema checks).
 - `.vscode/` suggests editor extensions and settings.
 
 > **Checkpoint:** Want me to open one image folder and show how it is organized?
@@ -136,13 +135,12 @@ This is the most common contribution. A tool change usually needs an install pat
 path, and the remaining pieces depend on how the tool is packaged and versioned. Summarize, then
 link `CONTRIBUTING.md` -> **Adding a new tool to an image**:
 
-1. **Install script** in `images/<os>/scripts/build/` — keep it thin, reuse helpers, and avoid
+1. **Install script** in `images/ubuntu/scripts/build/` — keep it thin, reuse helpers, and avoid
    re-implementing downloads or version resolution when an existing helper already handles it.
-2. **Validation test** in `images/<os>/scripts/tests/` — Pester `*.Tests.ps1`; keep it simple,
+2. **Validation test** in `images/ubuntu/scripts/tests/` — Pester `*.Tests.ps1`; keep it simple,
    non-mutating, and aligned with the real install behavior. Register it at the end of the install
-   script: `invoke_tests "<TestFile>" "<TestName>"` in Bash scripts (Ubuntu/macOS), or
-   `Invoke-PesterTests -TestFile "<name>" [-TestName "<name>"]` in PowerShell scripts (Windows).
-3. **Software report** — update `images/<os>/scripts/docs-gen/Generate-SoftwareReport.ps1` only when
+   script: `invoke_tests "<TestFile>" "<TestName>"` in Bash scripts.
+3. **Software report** — update `images/ubuntu/scripts/docs-gen/Generate-SoftwareReport.ps1` only when
    the tool is user-facing in the generated README. Tool-cache/action-consumed tools may not need a
    software report entry.
 4. **Versioning** — if the tool is statically pinned, add the version in the relevant
@@ -185,11 +183,10 @@ Point to `CONTRIBUTING.md` -> **Code style guide** and highlight what matters mo
 Show how changes are verified, opening `.github/workflows/`:
 
 - **Container build** workflows for Ubuntu 22.04, 24.04, 26.04, and Ubuntu Slim.
-- **`linter.yml`** and **`powershell-tests.yml`** — linting and PS module tests.
-- **`check-pinned-versions.yml`** and **`validate-json-schema.yml`** — toolset hygiene.
-- Locally, validation runs through **Pester**, invoked via `invoke_tests` (Bash, Ubuntu/macOS) or
-  `Invoke-PesterTests` (PowerShell, Windows). The most useful tests are the ones that exercise the
-  real install behavior on the VM and fail loudly when the tool is missing or broken.
+- **`tools_linter.yml`** and **`tools_powershell-tests.yml`** — linting and PowerShell module tests.
+- **`tools_validate-json-schema.yml`** — toolset schema validation.
+- Ubuntu installer validation invokes **Pester** via `invoke_tests`. Container runtime and
+  Ubuntu Slim validation run through their respective Docker test scripts.
 
 > **Checkpoint:** "Want to peek at one workflow file, or move on to how changes get submitted?"
 
@@ -229,8 +226,8 @@ Summarize `CONTRIBUTING.md` -> **Submitting a pull request** and `.github/pull_r
 Offer to do this together. Pick a tool the user names (or suggest one), then use `grep`/`view` to
 show its real pieces:
 
-1. Find the **install script** in `images/<os>/scripts/build/`.
-2. Find its **Pester test** in `images/<os>/scripts/tests/`.
+1. Find the **install script** in `images/ubuntu/scripts/build/`.
+2. Find its **Pester test** in `images/ubuntu/scripts/tests/`.
 3. Find its entry in **`Generate-SoftwareReport.ps1`**.
 4. If versioned, find it in a **`toolset-*.json`**.
 

@@ -1,0 +1,123 @@
+# Building Ubuntu Container Images
+
+The automated builds in this repository create Docker images for Ubuntu 22.04, 24.04, and 26.04. Ubuntu Slim is built separately.
+
+The primary container build is defined by [Dockerfile](../images/ubuntu-container/Dockerfile). It copies the Ubuntu toolsets, installers, helpers, tests, templates, and container-specific overlays into an Ubuntu base image.
+
+## Prerequisites
+
+Install Docker with Buildx support:
+
+- Docker Engine or Docker Desktop
+- Docker Buildx
+- Git
+- Bash
+- Optional: a GitHub App token for authenticated GitHub API requests
+
+Enable Docker BuildKit features before building. The Dockerfiles use BuildKit secrets and mounts.
+
+## Build and Test an Ubuntu Container
+
+From the repository root, run:
+
+```bash
+bash ./images/ubuntu-container/test.sh 26.04 amd64 ubuntu-container:26.04-amd64
+```
+
+Supported Ubuntu versions are `22.04`, `24.04`, and `26.04`. Supported architectures are `amd64` and `arm64`.
+
+For example, build Ubuntu 24.04 for ARM64:
+
+```bash
+bash ./images/ubuntu-container/test.sh 24.04 arm64 ubuntu-container:24.04-arm64
+```
+
+The test script:
+
+1. Builds the image with Docker Buildx.
+2. Reports the local image size.
+3. Starts the container and validates installed software.
+4. Optionally checks Docker-in-Docker and Podman runtime behavior.
+
+To build without running the test script, use Docker Buildx directly:
+
+```bash
+docker buildx build \
+  --load \
+  --platform linux/amd64 \
+  --build-arg UBUNTU_VERSION=26.04 \
+  --build-arg IMAGE_VERSION=dev \
+  --build-arg IMAGE_OWNER=GitHub \
+  --tag ubuntu-container:26.04-amd64 \
+  --file ./images/ubuntu-container/Dockerfile \
+  ./images
+```
+
+Run an image with the container entrypoint:
+
+```bash
+docker run --rm ubuntu-container:26.04-amd64 bash
+```
+
+Docker-in-Docker requires a privileged container:
+
+```bash
+docker run --rm --privileged ubuntu-container:26.04-amd64 bash
+```
+
+The container exposes anonymous volumes for `/var/lib/docker` and `/var/lib/containerd`. Use named volumes for Docker-in-Docker data that must persist.
+
+## GitHub API Authentication
+
+Set `GITHUB_TOKEN` to pass a token to the build as the `api_pat` BuildKit secret:
+
+```bash
+export GITHUB_TOKEN="<token>"
+bash ./images/ubuntu-container/test.sh 26.04 amd64
+```
+
+Do not pass the token as a build argument or commit it to a Dockerfile. The build script supplies it only as a mounted secret.
+
+## Build Ubuntu Slim
+
+Build and test Ubuntu Slim locally from the repository root:
+
+```bash
+bash ./images/ubuntu-slim/test.sh
+```
+
+The Slim Dockerfile uses Ubuntu 24.04 and produces the smaller software set documented in [ubuntu-slim-Readme.md](../images/ubuntu-slim/ubuntu-slim-Readme.md).
+
+## Automated Tests
+
+Pull requests build and test container changes with [docker-images.yml](../.github/workflows/docker-images.yml). The workflow builds:
+
+- Ubuntu 22.04, 24.04, and 26.04 containers.
+- Ubuntu Slim.
+- The architectures configured in the `REGISTRY_PLATFORMS` repository variable.
+
+ARM64 builds use Docker Buildx and QEMU when a native ARM64 runner is unavailable.
+
+## Publishing
+
+Publishing workflows create versioned tags, software reports, signed container digests, GitHub releases, and stable `*-latest` tags.
+
+Run the Ubuntu publishing workflow manually from the repository's default branch:
+
+- [Ubuntu 22.04](../.github/workflows/ubuntu_build-image-for-22.04.yml)
+- [Ubuntu 24.04](../.github/workflows/ubuntu_build-image-for-24.04.yml)
+- [Ubuntu 26.04](../.github/workflows/ubuntu_build-image-for-26.04.yml)
+- [Ubuntu Slim](../.github/workflows/ubuntu_build-image-for-slim.yml)
+
+Configure the registry and cache variables documented in [Ubuntu container README](../images/ubuntu-container/README.md).
+
+## Toolset Configuration
+
+Tool versions come from `images/ubuntu/toolsets/toolset-<version>.json`. Container builds select the matching toolset for the Ubuntu version and architecture.
+
+Changes to these files may require:
+
+- Corresponding installer or validation updates.
+- Container-specific overlays for service or runtime differences.
+- Regenerated software reports.
+- Focused tests with the Docker test workflow.

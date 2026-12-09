@@ -37,7 +37,7 @@ The test script:
 1. Builds the image with Docker Buildx.
 2. Reports the local image size.
 3. Starts the container and validates installed software.
-4. Optionally checks Docker-in-Docker and Podman runtime behavior.
+4. Checks Docker-in-Docker and Podman runtime behavior in a privileged container.
 
 To build without running the test script, use Docker Buildx directly:
 
@@ -53,17 +53,14 @@ docker buildx build \
   ./images
 ```
 
-Run an image with the container entrypoint:
-
-```bash
-docker run --rm ubuntu-container:26.04-amd64 bash
-```
-
-Docker-in-Docker requires a privileged container:
+The container entrypoint starts Docker-in-Docker, which requires a privileged container:
 
 ```bash
 docker run --rm --privileged ubuntu-container:26.04-amd64 bash
 ```
+
+> [!WARNING]
+> A privileged container has extensive access to the host. Run it only on a trusted host.
 
 The container exposes anonymous volumes for `/var/lib/docker` and `/var/lib/containerd`. Use named volumes for Docker-in-Docker data that must persist.
 
@@ -80,10 +77,10 @@ Do not pass the token as a build argument or commit it to a Dockerfile. The buil
 
 ## Build Ubuntu Slim
 
-Build and test Ubuntu Slim locally from the repository root:
+From the repository root, build and test Ubuntu Slim with its directory as the working directory:
 
 ```bash
-bash ./images/ubuntu-slim/test.sh
+(cd images/ubuntu-slim && bash ./test.sh)
 ```
 
 The Slim Dockerfile uses Ubuntu 24.04 and produces the smaller software set documented in [ubuntu-slim-Readme.md](../images/ubuntu-slim/ubuntu-slim-Readme.md).

@@ -70,12 +70,10 @@ what's coming and can jump around. Begin at Step 1 unless they ask for a specifi
 
 Explain in your own words, then point to the source:
 
-- This repo holds the **source used to build the VM images** for GitHub-hosted runners
-  (Actions) and Microsoft-hosted agents (Azure Pipelines).
-- Images exist for **Ubuntu**, **Windows**, and **macOS**, across several versions and
-  architectures (x64/arm64).
-- Open `README.md` -> **About** and **Available Images** to show the supported labels
-  (e.g. `ubuntu-latest`, `windows-2025`, `macos-15`).
+- This repo holds the source and workflows for Ubuntu runner container images.
+- The active builds publish **Ubuntu 22.04, 24.04, 26.04, and Ubuntu Slim** for x64/amd64.
+- Open `README.md` -> **About** and **Available Images** to show the available container
+  releases and stable tags.
 
 > **Checkpoint:** "Does the purpose make sense? Want to see the full image list, or move on to
 > how these images are actually built?"
@@ -84,26 +82,29 @@ Explain in your own words, then point to the source:
 
 Give the big picture before details:
 
-- **Windows and Ubuntu** images are built with **Packer** (HCL2 templates) on **Azure**.
-- **macOS** images are also built with **Packer**, but use the **Anka** builder (`*.anka.pkr.hcl`)
-  for virtualization instead of Azure (and macOS CI does not yet accept external contributions —
-  see `CONTRIBUTING.md`).
-- The flow: a Packer template provisions a temporary Azure VM -> runs **install scripts** one by
-  one -> runs **validation tests** -> captures a **managed image** -> generates the image's
-  software **README**. If any step fails, the build aborts and resources are cleaned up.
-- Read the top of `docs/create-image-and-azure-resources.md` for the authoritative description.
+- The active automated builds publish Ubuntu container images for Ubuntu 22.04, 24.04, 26.04,
+  and Ubuntu Slim.
+- Windows and macOS sources are retained from upstream, but they are not published by the active
+  container workflows.
+- The Ubuntu container flow copies upstream installers and toolsets into a Docker base image,
+  applies container-specific overlays, runs validation, generates a software report, signs the
+  image, and publishes versioned and stable tags.
+- Read [docs/build-container-images.md](../../../docs/build-container-images.md)
+  for the current build instructions.
 
-> **Checkpoint:** "Clear on the Packer -> Azure -> image flow? Ready to see where each piece lives
-> in the repo?"
+> **Checkpoint:** "Clear on the Docker -> Ubuntu container -> publishing flow? Ready to see
+> where each piece lives in the repo?"
 
 ## Step 3 — Repository map (where everything lives)
 
 Walk the key directories from the brain (`.github/copilot-instructions.md` -> Repository map).
 Open folders as you go so the structure feels real:
 
-- `images/<os>/` contains the files that define each image. `ubuntu`, `windows`, and `macos`
-  are Packer-based images. `ubuntu-slim` is a Docker-based image with a `Dockerfile` and tests.
-- `helpers/` has repo-level orchestration scripts (for example `GenerateResourcesAndImage.ps1`).
+- `images/ubuntu/` contains toolsets, installers, tests, templates, and report generators used by
+  the Ubuntu container builds.
+- `images/ubuntu-container/` contains Docker overlays, container tests, and container reports.
+- `images/ubuntu-slim/` contains its separate Dockerfile, scripts, toolsets, tests, and reports.
+- `helpers/` contains JSON schema validation and software-report modules used by container workflows.
 - `docs/` contains build and topic documentation.
 - `schemas/` holds JSON schemas, such as the toolset schema.
 - `.github/workflows/` contains CI workflows (per-image builds, linting, tests, schema/version checks).
@@ -113,17 +114,16 @@ Open folders as you go so the structure feels real:
 
 ## Step 4 — How an image is defined
 
-Choose a platform (Ubuntu is easiest for new contributors). Look inside `images/ubuntu/`:
+Choose Ubuntu for the easiest onboarding. Look inside `images/ubuntu/`:
 
-- `templates/` — the Packer (HCL2) template wiring the build together.
+- `templates/` — retained upstream HCL2 templates used as source compatibility assets.
 - `toolsets/toolset-*.json` — declarative **version pinning** for tools (validated by
   `schemas/toolset-schema.json`).
-- `scripts/build/` — the **install scripts** that run on the VM (e.g. open a small one like
+- `scripts/build/` — the **install scripts** that run in the Ubuntu container build (e.g. open a small one like
   `images/ubuntu/scripts/build/install-github-cli.sh`).
 - `scripts/tests/` — **Pester v5** tests (`*.Tests.ps1`) that verify a tool was installed
   correctly.
-- `scripts/helpers/` — shared helpers (Ubuntu: `install.sh`, `os.sh`, `etc-environment.sh`;
-  Windows: `ImageHelpers.psm1`, `InstallHelpers.ps1`, ...).
+- `scripts/helpers/` — shared Ubuntu helpers such as `install.sh`, `os.sh`, and `etc-environment.sh`.
 - `scripts/docs-gen/Generate-SoftwareReport.ps1` — generates the image's `*-Readme.md`
   software list.
 
@@ -151,9 +151,8 @@ link `CONTRIBUTING.md` -> **Adding a new tool to an image**:
 
 Platform notes:
 
-- Windows usually uses Chocolatey and module helpers like `ImageHelpers`.
 - Ubuntu uses APT, pipx, and shared `install.sh` helpers.
-- macOS uses Homebrew. Note that macOS builds may not accept external PRs.
+- Ubuntu container builds may replace VM assumptions with container-specific overlays.
 
 Local conventions and good practices:
 
@@ -161,7 +160,7 @@ Local conventions and good practices:
 - If a version or download fails, stop and return an error (fail fast) instead of silently shipping a bad build.
 - Check downloads with checksums when available.
 - Keep tests aligned with what the install script changes.
-- Ensure your install script is included and ordered correctly in the Packer template.
+- Ensure your install script is invoked by the container build or upstream template flow.
 
 Tip: remind the user to open an issue and get approval **before** adding a new tool, and to check
 it against the **Preinstallation Policy** in `README.md`.
@@ -185,7 +184,7 @@ Point to `CONTRIBUTING.md` -> **Code style guide** and highlight what matters mo
 
 Show how changes are verified, opening `.github/workflows/`:
 
-- **Per-image build** workflows (e.g. `ubuntu2404.yml`, `windows2025.yml`).
+- **Container build** workflows for Ubuntu 22.04, 24.04, 26.04, and Ubuntu Slim.
 - **`linter.yml`** and **`powershell-tests.yml`** — linting and PS module tests.
 - **`check-pinned-versions.yml`** and **`validate-json-schema.yml`** — toolset hygiene.
 - Locally, validation runs through **Pester**, invoked via `invoke_tests` (Bash, Ubuntu/macOS) or

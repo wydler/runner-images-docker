@@ -37,6 +37,6 @@ jobs:
           DEFAULT_BRANCH: ${{ github.base_ref }}
           FILTER_REGEX_EXCLUDE: .*images/*/.*-Readme.md
 
-      - name: Checking shebang lines in MacOS and Ubuntu releases.
+      - name: Checking shebang lines in Ubuntu scripts.
         shell: pwsh      
         run: ./images.CI/shebang-linter.ps1

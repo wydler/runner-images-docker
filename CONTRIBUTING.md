@@ -1,7 +1,7 @@
 # Contributing
 
-[fork]: https://github.com/actions/runner-images/fork
-[pr]: https://github.com//actions/runner-images/compare
+[fork]: https://github.com/wydler/runner-images-docker/fork
+[pr]: https://github.com/wydler/runner-images-docker/compare
 
 Hi there! We're thrilled that you'd like to contribute to this project. Your help is essential for keeping it great.
 
@@ -23,7 +23,7 @@ Contributions to this project are [released](https://help.github.com/articles/gi
 
 Here are a few things you can do that will increase the likelihood of your pull request being accepted:
 
-- Follow the style guide for [Powershell](https://github.com/PoshCode/PowerShellPracticeAndStyle) when writing Windows scripts. There is currently no set style for the Shell scripts that run Linux installs :soon:.
+- Follow the code style guide below for Bash and PowerShell scripts.
 - Include complete details of why this is needed in the PR description.
 - Keep your change as focused as possible. If there are multiple changes you would like to make that are not dependent upon each other, consider submitting them as separate pull requests.
 - Write [good commit messages](https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html).
@@ -105,12 +105,6 @@ source $HELPER_SCRIPTS/install.sh
 source $HELPER_SCRIPTS/etc-environment.sh
 ```
 
-For macOS:
-
-```bash
-source ~/utils/utils.sh
-```
-
 > [!NOTE]
 > You don't need to import all helpers, only the ones that are used in the script.
 
@@ -162,19 +156,12 @@ Then declare functions that are used in the script.
 > $ProgressPreference = "SilentlyContinue"
 > ```
 
-For Linux and macOS, import helpers that are used in the script:
+For Linux, import helpers that are used in the script:
 
 For Linux:
 
 ```powershell
-Import-Module "$env:HELPER_SCRIPTS/Tests.Helpers.psm1" -DisableNameChecking
-```
-
-For macOS:
-
-```powershell
-Import-Module "$env:HOME/image-generation/helpers/Common.Helpers.psm1"
-Import-Module "$env:HOME/image-generation/helpers/Xcode.Helpers.psm1" -DisableNameChecking
+Import-Module "$env:HELPER_SCRIPTS/../tests/Helpers.psm1" -DisableNameChecking
 ```
 
 > [!NOTE]

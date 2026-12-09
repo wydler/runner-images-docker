@@ -179,6 +179,12 @@ jobs:
           COSIGN_PRIVATE_KEY: ${{ secrets.cosign_private_key }}
           COSIGN_PASSWORD: ${{ secrets.cosign_password }}
 
+      - name: Show Cosign artifact tree
+        shell: bash
+        run: |
+          cosign tree ${{ inputs.container_registry }}/${{ inputs.container_repo_tag }}@${{ steps.build.outputs.digest }}
+        continue-on-error: true          
+
       - name: Verify image signature
         if: steps.sign.outcome == 'success'
         shell: bash
@@ -205,11 +211,6 @@ jobs:
 
           echo "ERROR: Signature could not be verified after 60 seconds."
           exit 1
-
-      - name: Show Cosign artifact tree
-        shell: bash
-        run: |
-          cosign tree ${{ inputs.container_registry }}/${{ inputs.container_repo_tag }}@${{ steps.build.outputs.digest }}
 
       - name: Generating software report
         if: inputs.app_working_dir != 'images/ubuntu-container'

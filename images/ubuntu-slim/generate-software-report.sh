@@ -7,7 +7,7 @@ show_help() {
     echo ""
     echo "Arguments:"
     echo "  IMAGE_NAME    Docker image name to generate report for (default: ubuntu-slim:test)"
-    echo "  ARCH          Optional architecture suffix for report filenames"
+    echo "  ARCH          Architecture for report filenames (amd64 or arm64)"
     echo ""
     echo "Examples:"
     echo "  $0                           # Generate report for ubuntu-slim:test (builds image first)"
@@ -31,7 +31,9 @@ REPORT_SUFFIX=""
 
 if [[ -n "$REPORT_ARCH" ]]; then
     case "$REPORT_ARCH" in
-        amd64|arm64)
+        amd64)
+            ;;
+        arm64)
             REPORT_SUFFIX="-$REPORT_ARCH"
             ;;
         *)

@@ -14,148 +14,75 @@
 
 ## About
 
-This repository contains the source code used to create the VM images for [GitHub-hosted runners](https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners) used for Actions, as well as for [Microsoft-hosted agents](https://docs.microsoft.com/en-us/azure/devops/pipelines/agents/hosted?view=azure-devops#use-a-microsoft-hosted-agent) used for Azure Pipelines.
-To build a VM machine from this repo's source, see the [instructions](docs/create-image-and-azure-resources.md).
+This repository contains the source code and build workflows for Ubuntu runner container images. The current automated builds publish Ubuntu 22.04, 24.04, 26.04 and Ubuntu Slim images for the x64/amd64 architecture.
+To build an Ubuntu container image locally or in a container-based workflow, see [the Ubuntu container documentation](images/ubuntu-container/README.md).
 
 ## Available Images
 
 | Image | Architecture | Included Software | Build Status |
 | --- | --- | --- | --- |
 | Ubuntu 26.04<br>[![Latest Ubuntu 26.04 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu26/*)](https://github.com/wydler/runner-images-docker/releases) | x64 | [ubuntu-26.04] | [![Build status of Ubuntu 26.04 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-26.04.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-26.04.yml) |
-| Ubuntu 26.04 Arm64<br>[![Latest Ubuntu 26.04 Arm64 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu26-arm64/*)](https://github.com/wydler/runner-images-docker/releases) | arm64 | [ubuntu-26.04-arm64] | [![Build status of Ubuntu 26.04 Arm64 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-26.04-arm64.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-26.04-arm64.yml) |
 | Ubuntu 24.04<br>[![Latest Ubuntu 24.04 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu24/*)](https://github.com/wydler/runner-images-docker/releases) | x64 | [ubuntu-24.04] | [![Build status of Ubuntu 24.04 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-24.04.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-24.04.yml) |
-| Ubuntu 24.04 Arm64<br>[![Latest Ubuntu 24.04 Arm64 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu24-arm64/*)](https://github.com/wydler/runner-images-docker/releases) | arm64 | [ubuntu-24.04-arm64] | [![Build status of Ubuntu 24.04 Arm64 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-24.04-arm64.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-24.04-arm64.yml) |
 | Ubuntu 22.04<br>[![Latest Ubuntu 22.04 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu22/*)](https://github.com/wydler/runner-images-docker/releases) | x64 | [ubuntu-22.04] | [![Build status of Ubuntu 22.04 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-22.04.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-22.04.yml) |
-| Ubuntu 22.04 Arm64<br>[![Latest Ubuntu 22.04 Arm64 image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu22-arm64/*)](https://github.com/wydler/runner-images-docker/releases) | arm64 | [ubuntu-22.04-arm64] | [![Build status of Ubuntu 22.04 Arm64 image workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-22.04-arm64.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-22.04-arm64.yml) |
 | Ubuntu Slim<br>[![Latest Ubuntu Slim image release version](https://img.shields.io/github/v/release/wydler/runner-images-docker?filter=ubuntu-slim*)](https://github.com/wydler/runner-images-docker/releases) | x64 | [ubuntu-slim] | [![Build status of Ubuntu Slim container workflow](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-slim.yml/badge.svg)](https://github.com/wydler/runner-images-docker/actions/workflows/ubuntu_build-image-for-slim.yml) |
 
 ### Label scheme
 
-- In general the `-latest` label is used for the latest OS image version that is GA.
-- Before moving the `-latest` label to a new OS version we will announce the change and give sufficient lead time for users to update their workflows.
-- The `-xlarge` and `-large` suffixes are unique to macOS images and are only available for GitHub Actions. Learn more about [GitHub Actions larger runners](https://docs.github.com/en/actions/reference/runners/larger-runners#available-macos-larger-runners-and-labels).
+- Versioned tags use the format `ubuntu26-YYYYMMDD.NNNN.1`, `ubuntu24-YYYYMMDD.NNNN.1`, `ubuntu22-YYYYMMDD.NNNN.1`, or `ubuntu-slim-YYYYMMDD.NNNN.1`.
+- Stable tags use `ubuntu26-latest`, `ubuntu24-latest`, `ubuntu22-latest`, or `ubuntu-slim-latest`.
+- The current automated builds publish x64/amd64 container images.
 
-[ubuntu-26.04]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2604-Readme.md
-[ubuntu-26.04-arm64]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2604-Arm64-Readme.md
-[ubuntu-24.04]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md
-[ubuntu-24.04-arm64]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Arm64-Readme.md
-[ubuntu-22.04]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2204-Readme.md
-[ubuntu-22.04-arm64]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2204-Arm64-Readme.md
-[ubuntu-slim]: https://github.com/actions/runner-images/blob/main/images/ubuntu-slim/ubuntu-slim-Readme.md
-[self-hosted runners]: https://help.github.com/en/actions/hosting-your-own-runners
+[ubuntu-26.04]: ./images/ubuntu-container/Ubuntu2604-Readme.md
+[ubuntu-24.04]: ./images/ubuntu-container/Ubuntu2404-Readme.md
+[ubuntu-22.04]: ./images/ubuntu-container/Ubuntu2204-Readme.md
+[ubuntu-slim]: ./images/ubuntu-slim/ubuntu-slim-Readme.md
 
 ## Announcements
 
-See notable upcoming changes by viewing issues with the [Announcement](https://github.com/actions/runner-images/labels/Announcement) label.
+See notable upcoming changes and image updates in the repository [releases](https://github.com/wydler/runner-images-docker/releases).
 
 ## Image Definitions
 
-### Beta
-
-The purpose of a Beta is to collect feedback on an image before it is released to GA. The goal of a Beta is to identify and fix any potential issues that exist on that
-image. Images are updated on a weekly cadence. Any workflows that run on a beta image do not fall under the customer [SLA](https://github.com/customer-terms/github-online-services-sla) in place for Actions.
-Customers choosing to use Beta images are encouraged to provide feedback in the runner-images repo by creating an issue. A Beta may take on different availability, i.e. public vs private.
-
-### GA
-
-A GA (General Availability) image has been through a Beta period and is deemed ready for general use. Images are updated on a weekly cadence. In order to be moved to
-GA the image must meet the following criteria:
-
-1. Has been through a Beta period (public or private)
-2. Most major software we install on the image has a compatible
-version for the underlying OS and
-3. All major bugs reported during the Beta period have been addressed.
-
-This image type falls under the customer [SLA](https://github.com/customer-terms/github-online-services-sla) for actions. GA images are eventually deprecated according to our guidelines as we only support the
-latest 2 versions of an OS.
-
-#### Latest Migration Process
-
-GitHub Actions and Azure DevOps use the `-latest` YAML label (ex: `ubuntu-latest`, `windows-latest`, and `macos-latest`). These labels point towards the newest stable OS version available.
-
-The `-latest` migration process is gradual and happens over 1-2 months in order to allow customers to adapt their workflows to the newest OS version. During this process, any workflow using the `-latest` label, may see changes in the OS version in their workflows or pipelines. To avoid unwanted migration, users can specify a specific OS version in the yaml file (ex: macos-15, windows-2022, ubuntu-22.04).
+The images listed above are container images built by this repository, not GitHub-hosted runner VM images. Each Ubuntu version has its own stable `-latest` tag; use a versioned tag or digest to select a specific image.
 
 ## Image Releases
 
 *How to best follow along with changes*
 
-1. Find the [latest releases](https://github.com/actions/runner-images/releases) for this repository.
+1. Find the [latest releases](https://github.com/wydler/runner-images-docker/releases) for this repository.
 2. Subscribe to the releases coming out of this repository. See the [notification configuration instructions](https://docs.github.com/en/account-and-profile/managing-subscriptions-and-notifications-on-github/setting-up-notifications/configuring-notifications#configuring-your-watch-settings-for-an-individual-repository).
-3. Upcoming changes: A pre-release is created when the deployment of an image has started. As soon as the deployment is finished, the pre-release is converted to a release. If you have subscribed to releases, you will get notified of pre-releases as well.
+3. Track builds using the [Ubuntu image workflows](https://github.com/wydler/runner-images-docker/actions).
 
-   - You can also track upcoming changes using the [awaiting-deployment](https://github.com/actions/runner-images/labels/awaiting-deployment) label.
-4. For high impact changes, we will post these in advance to the GitHub Changelog on our [blog](https://github.blog/changelog/) and on [X](https://x.com/GHchangelog).
-   - Ex: breaking changes, GA or deprecation of images
-
-*Cadence*
-
-- We typically deploy weekly updates to the software on the runner images.
+Publishing workflows are started manually. They create a release with a software report, then promote the versioned image to the corresponding stable tag.
 
 ## Software and Image Support
 
 ### Support Policy
 
-- Tools and versions will typically be removed 6 months after they are deprecated or have reached end-of-life
-- We support (at maximum) 2 GA images and 1 beta image at a time. We begin the deprecation process of the oldest image label once the newest OS image label has been released to GA.
-- The images generally contain the latest versions of packages installed except for Ubuntu LTS where we mostly rely on the Canonical-provided repositories.
-
-- Popular tools can have several versions installed side-by-side with the following strategy:
-
-| Tool name | Installation strategy |
-| --- | --- |
-| Docker images | not more than 3 latest LTS OS\tool versions. New images or new versions of current images are added using the standard tool request process |
-| Java | all LTS versions |
-| Node.js | 3 latest LTS versions |
-| Go | 3 latest minor versions |
-| Python <br/> Ruby | 5 most popular `major.minor` versions |
-| PyPy | 3 most popular `major.minor` versions |
-| .NET Core | 2 latest LTS versions and 1 latest version. For each feature version only latest patch is installed. Note for [Ubuntu images see details.](./docs/dotnet-ubuntu.md) |
-| GCC <br/> GNU Fortran <br/> Clang <br/> GNU C++ | 3 latest major versions |
-| Android NDK | 1 latest non-LTS, 2 latest LTS versions |
-| Xcode | - only one major version of Xcode will be supported per macOS version <br/> - all minor versions of the supported major version will be available <br/> - beta and RC versions will be provided "as-is" in the latest available macOS image only no matter of beta/GA status of the image <br/> - when a new patch version is released, the previous patch version will be replaced |
-| Xcode Platforms | - only three major.minor versions of platform tools and simulator runtimes will be available for installed Xcode, including beta/RC versions |
+The Ubuntu images use upstream installers and toolsets with container-specific adaptations. Consult the [software reports](#available-images) for installed versions and the [build documentation](docs/build-container-images.md) for the build and validation process. See the [.NET SDK documentation](docs/dotnet-ubuntu.md) for its installation details.
 
 ### Package managers usage
 
-We use third-party package managers to install software during the image generation process. The table below lists the package managers and the software installed.
-> [!NOTE]
-> Third-party repositories are re-evaluated every year to identify if they are still useful and secure.
-
-| Operating system | Package manager | Third-party repos and packages |
-| :--- | :---: | ---: |
-| Ubuntu | [APT](https://wiki.debian.org/Apt) | [docker](https://download.docker.com/linux/ubuntu) <br/> [Eclipse-Temurin (Adoptium)](https://packages.adoptium.net/artifactory/deb/) <br/> [Erlang](https://packages.erlang-solutions.com/ubuntu) <br/> [Firefox](https://ppa.launchpad.net/mozillateam/ppa/ubuntu) <br/> [git-lfs](https://packagecloud.io/install/repositories/github/git-lfs) <br/> [git](https://launchpad.net/~git-core/+archive/ubuntu/ppa) <br/> [Google Cloud CLI](https://packages.cloud.google.com/apt) <br/> [Heroku](https://cli-assets.heroku.com/channels/stable/apt) <br/> [HHvm](https://dl.hhvm.com/ubuntu) <br/> [MongoDB](https://repo.mongodb.org/apt/ubuntu) <br/> [Mono](https://download.mono-project.com/repo/ubuntu) <br/> [MS Edge](https://packages.microsoft.com/repos/edge) <br/> [PostgreSQL](https://apt.postgresql.org/pub/repos/apt/) <br/> [R](https://cloud.r-project.org/bin/linux/ubuntu) |
-| | [pipx](https://pypa.github.io/pipx) | ansible-core <br/>yamllint |
-| Windows | [Chocolatey](https://chocolatey.org) | No third-party repos installed |
-| macOS | [Homebrew](https://brew.sh) | [aws-cli v2](https://github.com/aws/homebrew-tap) </br> [azure/bicep](https://github.com/Azure/homebrew-bicep) </br> [mongodb/brew](https://github.com/mongodb/homebrew-brew) |
-| | [pipx](https://pypa.github.io/pipx/) | yamllint |
+The installers use package managers and third-party repositories as well as direct downloads. See the [Ubuntu installers](images/ubuntu/scripts/build/) and [Ubuntu Slim installers](images/ubuntu-slim/scripts/build/) for the sources used by each image.
 
 ### Image Deprecation Policy
 
-- Images begin the deprecation process of the oldest image label once a new GA OS version has been released.
-- Deprecation process begins with an announcement that sets a date for deprecation.
-- As it gets closer to the date, GitHub begins doing scheduled brownouts of the image.
-- During this time there will be an Announcement pinned in the repo to remind users of the deprecation.
-- Finally, GitHub will deprecate the image and it will no longer be available.
+Follow the [repository releases](https://github.com/wydler/runner-images-docker/releases) and issues for changes to available container images.
 
 ### Preinstallation Policy
 
-In general, these are the guidelines we follow when deciding what to pre-install on our images:
+Consider these factors when proposing preinstalled software:
 
 - Popularity: widely-used tools and ecosystems will be given priority.
 - Latest Technology: recent versions of tools will be given priority.
 - Deprecation: end-of-life tools and versions will not be added.
-- Licensing: MIT, Apache, or GNU licenses are allowed.
+- Licensing: review the tool's license and redistribution requirements.
 - Time & Space on the Image: we will evaluate how much time is saved and how much space is used by having the tool pre-installed.
 - Support: If a tool requires the support of more than one version, we will consider the cost of this maintenance.
 
-### Default Version Update Policy
-
-- In general, once a new version is installed on the image, we announce the default version update 2 weeks prior to deploying it.
-- For potentially dangerous updates, we may extend the timeline up to 1 month between the announcement and deployment.
-
 ## How to Interact with the Repo
 
-- **Issues**: To file a bug report, or request tools to be added/updated, please [open an issue using the appropriate template](https://github.com/actions/runner-images/issues/new/choose)
+- **Issues**: To file a bug report or request tools to be added or updated, [open an issue](https://github.com/wydler/runner-images-docker/issues/new/choose).
 - **Discussions**: If you want to share your thoughts about image configuration, installed software, or bring a new idea, please create a [new discussion](https://github.com/orgs/community/discussions/new?category=actions). Before making a new discussion, please make sure no similar topics were created earlier in the [actions category](https://github.com/orgs/community/discussions/categories/actions).
 - For general questions about using the runner images or writing your Actions workflow, please open requests in the [GitHub Community discussion Actions category](https://github.com/orgs/community/discussions/categories/actions).
 
@@ -194,7 +121,7 @@ rm cosign.pub
 {
   "critical": {
     "identity": {
-      "docker-reference": "docker.io/wydler/runner-images-docker:ubuntu-26.04-20261130.0"
+      "docker-reference": "docker.io/wydler/runner-images-docker:ubuntu26-<VERSION>"
     },
     "image": {
       "docker-manifest-digest": "sha256:..."
@@ -215,40 +142,34 @@ For more information about Cosign and signature verification, see the [Sigstore 
 ## FAQs
 
 <details>
-   <summary><b><i>What images are available for GitHub Actions and Azure DevOps?</b></i></summary>
+   <summary><b><i>Which container images are currently available?</b></i></summary>
 
-The availability of images for GitHub Actions and Azure DevOps is the same. However, deprecation policies may differ. See documentation for more details:
-
-- [GitHub Actions](https://docs.github.com/en/free-pro-team@latest/actions/reference/specifications-for-github-hosted-runners#supported-runners-and-hardware-resources)
-- [Azure DevOps](https://docs.microsoft.com/en-us/azure/devops/pipelines/agents/hosted?view=azure-devops&tabs=yaml#software)
+The automated builds currently publish Ubuntu 22.04, 24.04, 26.04 and Ubuntu Slim container images for x64/amd64. Versioned tags and stable `-latest` tags are listed in [Available Images](#available-images).
 
 </details>
 
 <details>
    <summary><b><i>What image version is used in my build?</b></i></summary>
 
-Usually, image deployment takes 2-3 days, and documentation in the `main` branch is only updated when deployment is finished. To find out which image version and what software versions are used in a specific build, see `Set up job` (GitHub Actions) or `Initialize job` (Azure DevOps) step log.
-<img width="1440" alt="actions-runner-image" src="https://github.com/actions/runner-images/assets/88318005/922a8bf5-3e4d-4265-9527-b3b51e6bf9c8">
+   Pin an image digest for reproducible image selection. Current software inventories are available in the [Ubuntu container reports](images/ubuntu-container/) and the [Ubuntu Slim report](images/ubuntu-slim/ubuntu-slim-Readme.md); published versions and their reports are listed in [GitHub Releases](https://github.com/wydler/runner-images-docker/releases).
 </details>
 
 <details>
    <summary><b><i>Looking for other Linux distributions?</b></i></summary>
 
-We do not plan to offer other Linux distributions. We recommend using Docker if you'd like to build using other distributions with the hosted runner images. Alternatively, you can leverage [self-hosted runners] and fully customize your VM image to your needs.
+   The automated container builds support Ubuntu releases only. Create a custom container from [the Ubuntu Slim Dockerfile](images/ubuntu-slim/Dockerfile) or the container documentation if you need additional distributions or packages.
 </details>
 
 <details>
-   <summary><b><i>How do I contribute to the macOS source?</b></i></summary>
+   <summary><b><i>Does this repository build macOS or Windows container images?</b></i></summary>
 
-macOS source lives in this repository and is available for everyone. However, macOS image-generation CI doesn't support external contributions yet so we are not able to accept pull-requests for now.
-
-We are in the process of preparing macOS CI to accept contributions. Until then, we appreciate your patience and ask you to continue to make tool requests by filing issues.
+   No. This repository builds and publishes Ubuntu-based container images only.
 </details>
 
 <details>
-   <summary><b><i>How does GitHub determine what tools are installed on the images?</b></i></summary>
+   <summary><b><i>How are tools selected for the images?</b></i></summary>
 
-For some tools, we always install the latest at the time of the deployment; for others, we pin the tool to specific version(s). For more details please see the [Preinstallation Policy](#preinstallation-policy)
+Some tools are resolved at build time; others are pinned in the toolset. See the [Preinstallation Policy](#preinstallation-policy) and the image reports for details.
 </details>
 
 <details>

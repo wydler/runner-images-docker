@@ -79,5 +79,5 @@ Failures before release trigger cleanup of the temporary branch and image tag. A
 
 To generate a report locally from an existing image, run `bash images/ubuntu-container/generate-software-report.sh ubuntu-container:26.04-amd64 /path/to/output` from the repository root.
 This starts the image with `--privileged` for Docker-in-Docker and may pull the images described above.
-Compare its Markdown report with the corresponding `images/ubuntu/Ubuntu*-Readme.md`, or use `helpers/software-report-base/Calculate-ImagesDifference.ps1` with JSON reports from both images.
+Compare its Markdown report with the corresponding `images/ubuntu-container/Ubuntu*-Readme.md`, or use `helpers/software-report-base/Calculate-ImagesDifference.ps1` with JSON reports from both images.
 Matching generator structure supports comparison but does not itself prove tool parity; the VM source tree contains Markdown reports but not the corresponding JSON reports.

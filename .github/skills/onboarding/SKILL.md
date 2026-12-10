@@ -1,10 +1,10 @@
 ---
 name: onboarding
-description: 'Interactive, guided onboarding for the actions/runner-images repository. Use when a user wants to start onboarding, onboard, ramp up, get started, take a repo tour, learn the codebase or architecture, understand how runner images are built, or explore the project step by step. Trigger phrases: "Start onboarding", "onboard me", "give me a tour", "help me get started", "explain this repo", "where do I begin".'
+description: 'Interactive, guided onboarding for the Ubuntu runner container images repository. Use when a user wants to start onboarding, onboard, ramp up, get started, take a repo tour, learn the codebase or architecture, understand how runner images are built, or explore the project step by step. Trigger phrases: "Start onboarding", "onboard me", "give me a tour", "help me get started", "explain this repo", "where do I begin".'
 argument-hint: '[optional: a topic to jump to, e.g. "build system" or "adding a tool"]'
 ---
 
-# Onboarding: actions/runner-images
+# Onboarding: Ubuntu runner containers
 
 Guide a newcomer through this repository interactively. You (the agent) act as a mentor:
 explain one step at a time, point to **real files in this repo**, pause for a checkpoint
@@ -70,12 +70,10 @@ what's coming and can jump around. Begin at Step 1 unless they ask for a specifi
 
 Explain in your own words, then point to the source:
 
-- This repo holds the **source used to build the VM images** for GitHub-hosted runners
-  (Actions) and Microsoft-hosted agents (Azure Pipelines).
-- Images exist for **Ubuntu**, **Windows**, and **macOS**, across several versions and
-  architectures (x64/arm64).
-- Open `README.md` -> **About** and **Available Images** to show the supported labels
-  (e.g. `ubuntu-latest`, `windows-2025`, `macos-15`).
+- This repo holds the source and workflows for Ubuntu runner container images.
+- The active builds publish **Ubuntu 22.04, 24.04, 26.04, and Ubuntu Slim** for x64/amd64.
+- Open `README.md` -> **About** and **Available Images** to show the available container
+  releases and stable tags.
 
 > **Checkpoint:** "Does the purpose make sense? Want to see the full image list, or move on to
 > how these images are actually built?"
@@ -84,46 +82,47 @@ Explain in your own words, then point to the source:
 
 Give the big picture before details:
 
-- **Windows and Ubuntu** images are built with **Packer** (HCL2 templates) on **Azure**.
-- **macOS** images are also built with **Packer**, but use the **Anka** builder (`*.anka.pkr.hcl`)
-  for virtualization instead of Azure (and macOS CI does not yet accept external contributions —
-  see `CONTRIBUTING.md`).
-- The flow: a Packer template provisions a temporary Azure VM -> runs **install scripts** one by
-  one -> runs **validation tests** -> captures a **managed image** -> generates the image's
-  software **README**. If any step fails, the build aborts and resources are cleaned up.
-- Read the top of `docs/create-image-and-azure-resources.md` for the authoritative description.
+- The active automated builds publish Ubuntu container images for Ubuntu 22.04, 24.04, 26.04,
+  and Ubuntu Slim.
+- Windows and macOS images are not built or published by this repository.
+- The Ubuntu container flow copies upstream installers and toolsets into a Docker base image,
+  applies container-specific overlays, runs validation, generates a software report, signs the
+  image, and publishes versioned and stable tags.
+- Read [docs/build-container-images.md](../../../docs/build-container-images.md)
+  for the current build instructions.
 
-> **Checkpoint:** "Clear on the Packer -> Azure -> image flow? Ready to see where each piece lives
-> in the repo?"
+> **Checkpoint:** "Clear on the Docker -> Ubuntu container -> publishing flow? Ready to see
+> where each piece lives in the repo?"
 
 ## Step 3 — Repository map (where everything lives)
 
 Walk the key directories from the brain (`.github/copilot-instructions.md` -> Repository map).
 Open folders as you go so the structure feels real:
 
-- `images/<os>/` contains the files that define each image. `ubuntu`, `windows`, and `macos`
-  are Packer-based images. `ubuntu-slim` is a Docker-based image with a `Dockerfile` and tests.
-- `helpers/` has repo-level orchestration scripts (for example `GenerateResourcesAndImage.ps1`).
+- `images/ubuntu/` contains toolsets, installers, tests, templates, and report generators used by
+  the Ubuntu container builds.
+- `images/ubuntu-container/` contains Docker overlays, container tests, and container reports.
+- `images/ubuntu-slim/` contains its separate Dockerfile, scripts, toolsets, tests, and reports.
+- `helpers/` contains JSON schema validation and software-report modules used by container workflows.
 - `docs/` contains build and topic documentation.
 - `schemas/` holds JSON schemas, such as the toolset schema.
-- `.github/workflows/` contains CI workflows (per-image builds, linting, tests, schema/version checks).
+- `.github/workflows/` contains CI workflows (per-image builds, linting, tests, and schema checks).
 - `.vscode/` suggests editor extensions and settings.
 
 > **Checkpoint:** Want me to open one image folder and show how it is organized?
 
 ## Step 4 — How an image is defined
 
-Choose a platform (Ubuntu is easiest for new contributors). Look inside `images/ubuntu/`:
+Choose Ubuntu for the easiest onboarding. Look inside `images/ubuntu/`:
 
-- `templates/` — the Packer (HCL2) template wiring the build together.
+- `templates/` — retained upstream HCL2 templates used as source compatibility assets.
 - `toolsets/toolset-*.json` — declarative **version pinning** for tools (validated by
   `schemas/toolset-schema.json`).
-- `scripts/build/` — the **install scripts** that run on the VM (e.g. open a small one like
+- `scripts/build/` — the **install scripts** that run in the Ubuntu container build (e.g. open a small one like
   `images/ubuntu/scripts/build/install-github-cli.sh`).
 - `scripts/tests/` — **Pester v5** tests (`*.Tests.ps1`) that verify a tool was installed
   correctly.
-- `scripts/helpers/` — shared helpers (Ubuntu: `install.sh`, `os.sh`, `etc-environment.sh`;
-  Windows: `ImageHelpers.psm1`, `InstallHelpers.ps1`, ...).
+- `scripts/helpers/` — shared Ubuntu helpers such as `install.sh`, `os.sh`, and `etc-environment.sh`.
 - `scripts/docs-gen/Generate-SoftwareReport.ps1` — generates the image's `*-Readme.md`
   software list.
 
@@ -136,13 +135,12 @@ This is the most common contribution. A tool change usually needs an install pat
 path, and the remaining pieces depend on how the tool is packaged and versioned. Summarize, then
 link `CONTRIBUTING.md` -> **Adding a new tool to an image**:
 
-1. **Install script** in `images/<os>/scripts/build/` — keep it thin, reuse helpers, and avoid
+1. **Install script** in `images/ubuntu/scripts/build/` — keep it thin, reuse helpers, and avoid
    re-implementing downloads or version resolution when an existing helper already handles it.
-2. **Validation test** in `images/<os>/scripts/tests/` — Pester `*.Tests.ps1`; keep it simple,
+2. **Validation test** in `images/ubuntu/scripts/tests/` — Pester `*.Tests.ps1`; keep it simple,
    non-mutating, and aligned with the real install behavior. Register it at the end of the install
-   script: `invoke_tests "<TestFile>" "<TestName>"` in Bash scripts (Ubuntu/macOS), or
-   `Invoke-PesterTests -TestFile "<name>" [-TestName "<name>"]` in PowerShell scripts (Windows).
-3. **Software report** — update `images/<os>/scripts/docs-gen/Generate-SoftwareReport.ps1` only when
+   script: `invoke_tests "<TestFile>" "<TestName>"` in Bash scripts.
+3. **Software report** — update `images/ubuntu/scripts/docs-gen/Generate-SoftwareReport.ps1` only when
    the tool is user-facing in the generated README. Tool-cache/action-consumed tools may not need a
    software report entry.
 4. **Versioning** — if the tool is statically pinned, add the version in the relevant
@@ -151,9 +149,8 @@ link `CONTRIBUTING.md` -> **Adding a new tool to an image**:
 
 Platform notes:
 
-- Windows usually uses Chocolatey and module helpers like `ImageHelpers`.
 - Ubuntu uses APT, pipx, and shared `install.sh` helpers.
-- macOS uses Homebrew. Note that macOS builds may not accept external PRs.
+- Ubuntu container builds may replace VM assumptions with container-specific overlays.
 
 Local conventions and good practices:
 
@@ -161,7 +158,7 @@ Local conventions and good practices:
 - If a version or download fails, stop and return an error (fail fast) instead of silently shipping a bad build.
 - Check downloads with checksums when available.
 - Keep tests aligned with what the install script changes.
-- Ensure your install script is included and ordered correctly in the Packer template.
+- Ensure your install script is invoked by the container build or upstream template flow.
 
 Tip: remind the user to open an issue and get approval **before** adding a new tool, and to check
 it against the **Preinstallation Policy** in `README.md`.
@@ -185,12 +182,11 @@ Point to `CONTRIBUTING.md` -> **Code style guide** and highlight what matters mo
 
 Show how changes are verified, opening `.github/workflows/`:
 
-- **Per-image build** workflows (e.g. `ubuntu2404.yml`, `windows2025.yml`).
-- **`linter.yml`** and **`powershell-tests.yml`** — linting and PS module tests.
-- **`check-pinned-versions.yml`** and **`validate-json-schema.yml`** — toolset hygiene.
-- Locally, validation runs through **Pester**, invoked via `invoke_tests` (Bash, Ubuntu/macOS) or
-  `Invoke-PesterTests` (PowerShell, Windows). The most useful tests are the ones that exercise the
-  real install behavior on the VM and fail loudly when the tool is missing or broken.
+- **Container build** workflows for Ubuntu 22.04, 24.04, 26.04, and Ubuntu Slim.
+- **`tools_linter.yml`** and **`tools_powershell-tests.yml`** — linting and PowerShell module tests.
+- **`tools_validate-json-schema.yml`** — toolset schema validation.
+- Ubuntu installer validation invokes **Pester** via `invoke_tests`. Container runtime and
+  Ubuntu Slim validation run through their respective Docker test scripts.
 
 > **Checkpoint:** "Want to peek at one workflow file, or move on to how changes get submitted?"
 
@@ -230,8 +226,8 @@ Summarize `CONTRIBUTING.md` -> **Submitting a pull request** and `.github/pull_r
 Offer to do this together. Pick a tool the user names (or suggest one), then use `grep`/`view` to
 show its real pieces:
 
-1. Find the **install script** in `images/<os>/scripts/build/`.
-2. Find its **Pester test** in `images/<os>/scripts/tests/`.
+1. Find the **install script** in `images/ubuntu/scripts/build/`.
+2. Find its **Pester test** in `images/ubuntu/scripts/tests/`.
 3. Find its entry in **`Generate-SoftwareReport.ps1`**.
 4. If versioned, find it in a **`toolset-*.json`**.
 

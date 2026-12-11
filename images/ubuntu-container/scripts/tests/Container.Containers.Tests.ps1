@@ -21,6 +21,10 @@ Describe "Container CLI" {
         $containersConfig = Get-Content "/etc/containers/containers.conf.d/99-fix-firewall.conf" -Raw
         $containersConfig | Should -Match 'firewall_driver = "iptables"'
     }
+
+    It "Pasta AppArmor profile lets podman stop pasta" -Skip:($env:IMAGE_UBUNTU_VERSION -ne "26.04") {
+        "grep -q 'peer=podman' /etc/apparmor.d/usr.bin.pasta" | Should -ReturnZeroExitCode
+    }
 }
 
 Describe "Podman Runtime" {

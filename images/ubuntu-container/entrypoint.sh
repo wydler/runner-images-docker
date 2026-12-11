@@ -16,9 +16,13 @@ dockerd_pid=$!
 command_pid=""
 
 cleanup() {
+    trap '' TERM INT
+
     if [[ -n "$command_pid" ]]; then
         kill -TERM "$command_pid" 2>/dev/null || true
+        wait "$command_pid" || echo "Runner command exited with status $?" >&2
     fi
+
     kill -TERM "$dockerd_pid" 2>/dev/null || true
     wait "$dockerd_pid" 2>/dev/null || true
 }

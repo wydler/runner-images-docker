@@ -1,7 +1,7 @@
 # Ubuntu 24.04
 - OS Version: 24.04.5 LTS
 - Kernel Version: 6.8.0-151-generic
-- Image Version: 20261209.0008.1
+- Image Version: 20261210.0009.1
 - Systemd version: 255.4-1ubuntu8.19
 
 ## Installed Software
@@ -14,7 +14,7 @@
 - Dash 0.5.12-6ubuntu5
 - GNU C++: 12.4.0, 13.3.0, 14.2.0
 - GNU Fortran: 12.4.0, 13.3.0, 14.2.0
-- Julia 1.13.4
+- Julia 1.13.5
 - Kotlin 2.5.0
 - Node.js 22.24.0
 - Perl 5.38.2
@@ -26,13 +26,13 @@
 - cpan 1.64
 - Helm 3.22.2
 - Homebrew 7.0.20
-- Miniconda 26.9.4
+- Miniconda 26.10.0
 - Npm 10.9.9
 - Pip 24.0
 - Pip3 24.0
 - Pipx 1.16.7
 - RubyGems 3.4.20
-- Vcpkg (build from commit 3a05e733cb)
+- Vcpkg (build from commit 50148a28ef)
 - Yarn 1.22.22
 
 #### Environment variables
@@ -51,9 +51,9 @@ to accomplish this.
 
 ### Project Management
 - Ant 1.10.14
-- Gradle 9.9.3
+- Gradle 9.9.4
 - Lerna 10.1.3
-- Maven 3.10.2
+- Maven 3.10.3
 
 ### Tools
 - Ansible 2.21.7
@@ -88,7 +88,7 @@ to accomplish this.
 - Packer 1.16.3
 - Parcel 2.16.4
 - Podman 4.9.3
-- Pulumi 3.279.0
+- Pulumi 3.280.0
 - Skopeo 1.13.3
 - Sphinx Open Source Search Server 2.2.11
 - yamllint 1.38.0
@@ -97,12 +97,12 @@ to accomplish this.
 - Ninja 1.13.2
 
 ### CLI Tools
-- AWS CLI 2.43.5
+- AWS CLI 2.43.7
 - AWS CLI Session Manager Plugin 1.2.896.0
-- AWS SAM CLI 1.174.1
+- AWS SAM CLI 1.175.0
 - Azure CLI 2.94.1
 - Azure CLI (azure-devops) 1.0.12
-- GitHub CLI 2.106.1
+- GitHub CLI 2.107.0
 - Google Cloud CLI 595.0.0
 
 ### Java
@@ -116,7 +116,7 @@ to accomplish this.
 
 ### PHP Tools
 - PHP: 8.3.6
-- Composer 2.11.3
+- Composer 2.11.4
 - PHPUnit 8.5.57
 ```
 Both Xdebug and PCOV extensions are installed, but only Xdebug is enabled.
@@ -141,9 +141,9 @@ Both Xdebug and PCOV extensions are installed, but only Xdebug is enabled.
 - Google Chrome 159.0.8154.58
 - ChromeDriver 159.0.8154.59
 - Chromium 159.0.8154.0
-- Microsoft Edge 158.0.4370.61
-- Microsoft Edge WebDriver 158.0.4370.61
-- Selenium server 4.54.0
+- Microsoft Edge 159.0.4402.55
+- Microsoft Edge WebDriver 159.0.4402.55
+- Selenium server 4.55.0
 - Mozilla Firefox 162.0
 - Geckodriver 0.37.1
 
@@ -181,13 +181,13 @@ MySQL is not started automatically in the container.
 
 #### Go
 - 1.25.14
-- 1.26.11
-- 1.27.4
+- 1.26.12
+- 1.27.5
 
 #### Node.js
-- 22.23.5
-- 24.23.0
-- 26.14.0
+- 22.24.0
+- 24.24.0
+- 26.15.0
 
 #### Python
 - 3.11.18
@@ -270,7 +270,7 @@ MySQL is not started automatically in the container.
 | ftp                    | 20230507-2build3              |
 | g++                    | 4:13.2.0-7ubuntu1             |
 | gcc                    | 4:13.2.0-7ubuntu1             |
-| gnupg2                 | 2.4.4-2ubuntu17.6             |
+| gnupg2                 | 2.4.4-2ubuntu17.7             |
 | haveged                | 1.9.14-1ubuntu2               |
 | iproute2               | 6.1.0-1ubuntu6.4              |
 | iputils-ping           | 3:20240117-1ubuntu0.1         |
@@ -308,7 +308,7 @@ MySQL is not started automatically in the container.
 | sudo                   | 1.9.15p5-3ubuntu5.24.04.4     |
 | swig                   | 4.2.0-2ubuntu1                |
 | systemd-coredump       | 255.4-1ubuntu8.19             |
-| tar                    | 1.35+dfsg-3ubuntu0.4          |
+| tar                    | 1.35+dfsg-3ubuntu0.5          |
 | telnet                 | 0.17+2.5-3ubuntu4.2           |
 | texinfo                | 7.1-3build2                   |
 | time                   | 1.9-0.2build1                 |

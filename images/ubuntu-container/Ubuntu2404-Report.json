@@ -15,7 +15,7 @@
     {
       "NodeType": "ToolVersionNode",
       "ToolName": "Image Version:",
-      "Version": "20261209.0008.1"
+      "Version": "20261210.0009.1"
     },
     {
       "NodeType": "ToolVersionNode",
@@ -98,7 +98,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Julia",
-              "Version": "1.13.4"
+              "Version": "1.13.5"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -154,7 +154,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Miniconda",
-              "Version": "26.9.4"
+              "Version": "26.10.0"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -184,7 +184,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Vcpkg",
-              "Version": "(build from commit 3a05e733cb)"
+              "Version": "(build from commit 50148a28ef)"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -225,7 +225,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Gradle",
-              "Version": "9.9.3"
+              "Version": "9.9.4"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -235,7 +235,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Maven",
-              "Version": "3.10.2"
+              "Version": "3.10.3"
             }
           ]
         },
@@ -406,7 +406,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Pulumi",
-              "Version": "3.279.0"
+              "Version": "3.280.0"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -447,7 +447,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "AWS CLI",
-              "Version": "2.43.5"
+              "Version": "2.43.7"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -457,7 +457,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "AWS SAM CLI",
-              "Version": "1.174.1"
+              "Version": "1.175.0"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -472,7 +472,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "GitHub CLI",
-              "Version": "2.106.1"
+              "Version": "2.107.0"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -512,7 +512,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Composer",
-              "Version": "2.11.3"
+              "Version": "2.11.4"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -608,17 +608,17 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Microsoft Edge",
-              "Version": "158.0.4370.61"
+              "Version": "159.0.4402.55"
             },
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Microsoft Edge WebDriver",
-              "Version": "158.0.4370.61"
+              "Version": "159.0.4402.55"
             },
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Selenium server",
-              "Version": "4.54.0"
+              "Version": "4.55.0"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -727,8 +727,8 @@
               "ToolName": "Go",
               "Versions": [
                 "1.25.14",
-                "1.26.11",
-                "1.27.4"
+                "1.26.12",
+                "1.27.5"
               ],
               "MajorVersionRegex": "^\\d+\\.\\d+",
               "ListType": "List"
@@ -737,9 +737,9 @@
               "NodeType": "ToolVersionsListNode",
               "ToolName": "Node.js",
               "Versions": [
-                "22.23.5",
-                "24.23.0",
-                "26.14.0"
+                "22.24.0",
+                "24.24.0",
+                "26.15.0"
               ],
               "MajorVersionRegex": "^\\d+",
               "ListType": "List"
@@ -913,7 +913,7 @@
               "ftp|20230507-2build3",
               "g++|4:13.2.0-7ubuntu1",
               "gcc|4:13.2.0-7ubuntu1",
-              "gnupg2|2.4.4-2ubuntu17.6",
+              "gnupg2|2.4.4-2ubuntu17.7",
               "haveged|1.9.14-1ubuntu2",
               "iproute2|6.1.0-1ubuntu6.4",
               "iputils-ping|3:20240117-1ubuntu0.1",
@@ -951,7 +951,7 @@
               "sudo|1.9.15p5-3ubuntu5.24.04.4",
               "swig|4.2.0-2ubuntu1",
               "systemd-coredump|255.4-1ubuntu8.19",
-              "tar|1.35+dfsg-3ubuntu0.4",
+              "tar|1.35+dfsg-3ubuntu0.5",
               "telnet|0.17+2.5-3ubuntu4.2",
               "texinfo|7.1-3build2",
               "time|1.9-0.2build1",

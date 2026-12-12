@@ -87,13 +87,12 @@ The Slim Dockerfile uses Ubuntu 24.04 and produces the smaller software set docu
 
 ## Automated Tests
 
-Pull requests build and test container changes with [docker-images.yml](../.github/workflows/docker-images.yml). The workflow builds:
+Pull requests build and test image changes with separate workflows:
 
-- Ubuntu 22.04, 24.04, and 26.04 containers.
-- Ubuntu Slim.
-- The architectures configured in the `REGISTRY_PLATFORMS` repository variable.
+- [Ubuntu container tests](../.github/workflows/docker-images.yml) cover Ubuntu 22.04, 24.04, and 26.04. Manually start this workflow to test one version or all versions.
+- [Ubuntu Slim tests](../.github/workflows/docker-images-slim.yml) run independently and can also be started manually.
 
-ARM64 builds use Docker Buildx and QEMU when a native ARM64 runner is unavailable.
+Both workflows use the architectures configured in the `REGISTRY_PLATFORMS` repository variable. ARM64 builds use Docker Buildx and QEMU for the Ubuntu containers; Slim tests use QEMU on a GitHub-hosted Ubuntu runner.
 
 ## Publishing
 

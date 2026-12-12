@@ -1,9 +1,8 @@
-name: Test Docker Images
+name: Test Ubuntu Container Images
 
 "on":
   pull_request:
     paths:
-      - 'images/ubuntu-slim/**'
       - 'images/ubuntu-container/**'
       - 'images/ubuntu/scripts/build/**'
       - 'images/ubuntu/scripts/docs-gen/**'
@@ -73,41 +72,6 @@ jobs:
 
           architectures_json="$(printf '%s\n' "${architectures[@]}" | jq -R . | jq -sc .)"
           echo "json=${architectures_json}" >> "${GITHUB_OUTPUT}"
-
-  test-ubuntu-slim:
-    name: Test Ubuntu Slim
-    needs: prepare
-    runs-on: ubuntu-24.04
-    if: ${{ !startsWith(github.head_ref, 'releases/') }}
-
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: ${{ fromJSON(needs.prepare.outputs.architectures) }}
-
-    steps:
-      - name: Checkout branch
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          ref: ${{ github.head_ref }}
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4.4.0
-
-      - name: Generate app token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
-        id: generate-token
-        with:
-          client-id: ${{ secrets.GH_APP_RID_ID }}
-          private-key: ${{ secrets.GH_APP_RID_PRIVATE_KEY }}
-
-      - name: Run Ubuntu Slim tests
-        working-directory: images/ubuntu-slim
-        shell: bash
-        env:
-          GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
-          DOCKER_DEFAULT_PLATFORM: linux/${{ matrix.arch }}
-        run: bash ./test.sh
 
   test-ubuntu-container:
     name: Test Ubuntu ${{ matrix.ubuntu-version }} (${{ matrix.arch }})

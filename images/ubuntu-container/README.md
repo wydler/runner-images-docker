@@ -2,9 +2,10 @@
 
 The container build copies the Ubuntu image installers, helpers, tests, toolsets, and Packer build templates directly from `images/ubuntu/`. It selects the same build sequence for each Ubuntu version and architecture from the matching upstream template. Review newly cherry-picked template steps for VM-specific assumptions before relying on them in a container build.
 
-The [Test Docker Images workflow](../../.github/workflows/docker-images.yml) builds and tests the full Ubuntu version and architecture matrix on matching pull requests, except those from `releases/` branches.
+The [Ubuntu container test workflow](../../.github/workflows/docker-images.yml) builds and tests the Ubuntu version and architecture matrix on matching pull requests, except those from `releases/` branches.
 When started manually, you can select one Ubuntu version or test all versions. The architectures are always taken from the `REGISTRY_PLATFORMS` repository variable.
-Full-image tests use self-hosted Linux runners and enable QEMU for ARM64 builds; native architecture runners are preferable, particularly for ARM64. The Slim test uses a GitHub-hosted Ubuntu runner.
+Full-image tests use self-hosted Linux runners and enable QEMU for ARM64 builds; native architecture runners are preferable, particularly for ARM64.
+The separate [Ubuntu Slim test workflow](../../.github/workflows/docker-images-slim.yml) runs on matching pull requests and can also be started manually. It uses a GitHub-hosted Ubuntu runner and the same `REGISTRY_PLATFORMS` repository variable.
 
 Container-specific replacements and Pester tests live under `scripts/installers/`, `scripts/helpers/`, and `scripts/tests/`. Docker overlays installer/helper replacements on the copied Ubuntu files.
 Container Pester tests replace only checks that need container-specific service startup, Docker or Podman runtime, or a non-root Homebrew user.

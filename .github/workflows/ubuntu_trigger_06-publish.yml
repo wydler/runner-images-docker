@@ -56,3 +56,15 @@ jobs:
             --prefer-index=false \
             -t ${{ inputs.container_repo }}:${{ inputs.container_stable_tag }} \
             ${{ inputs.container_repo_tag }}
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Update Docker Hub description
+        uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa  # v5
+        with:
+          username: ${{ secrets.container_registry_username }}
+          password: ${{ secrets.container_registry_password }}
+          repository: ${{ inputs.container_repo }}
+          short-description: Ubuntu container images with GitHub Actions tools.
+          readme-filepath: ./docs/dockerhub-readme.md

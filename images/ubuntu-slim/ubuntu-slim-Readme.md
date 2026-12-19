@@ -1,6 +1,6 @@
 # Ubuntu-Slim
 - OS Version: 24.04.5 LTS
-- Image Version: 20261212.0004.1
+- Image Version: 20261219.0005.1
 - Systemd version: 255.4-1ubuntu8.19
 
 ## Installed Software
@@ -16,11 +16,11 @@
 - Npm 11.21.3
 - Pip 24.0
 - Pip3 24.0
-- Pipx 1.21.1
+- Pipx 1.21.8
 
 ### Tools
-- AzCopy 10.34.2 - available by `azcopy` and `azcopy10` aliases
-- Bicep 0.49.2
+- AzCopy 10.34.4 - available by `azcopy` and `azcopy10` aliases
+- Bicep 0.50.24
 - Docker Compose 5.8.1
 - Docker-Buildx 0.39.1
 - Docker Client 29.10.2
@@ -31,17 +31,17 @@
 - jq 1.7
 - nvm 0.42.0
 - OpenSSL 3.0.13-0ubuntu3.18
-- yq 4.54.3
+- yq 4.55.1
 - zstd 1.6.0
 
 ### CLI Tools
-- AWS CLI 2.43.7
-- AWS CLI Session Manager Plugin 1.2.896.0
+- AWS CLI 2.44.5
+- AWS CLI Session Manager Plugin 1.2.936.0
 - AWS SAM CLI 1.175.0
 - Azure CLI 2.94.1
 - Azure CLI (azure-devops) 1.0.12
-- GitHub CLI 2.107.0
-- Google Cloud CLI 595.0.0
+- GitHub CLI 2.108.0
+- Google Cloud CLI 596.0.1
 
 ### PowerShell Tools
 - PowerShell 7.6.10
@@ -54,15 +54,15 @@
 | autoconf               | 2.71-3                       |
 | automake               | 1:1.16.5-1.3ubuntu1          |
 | bc                     | 1.07.1-3ubuntu4              |
-| binutils               | 2.42-4ubuntu2.11             |
+| binutils               | 2.42-4ubuntu2.12             |
 | bzip2                  | 1.0.8-5.1ubuntu0.1           |
 | ca-certificates        | 20261130ubuntu0.24.04.1      |
 | coreutils              | 9.4-3ubuntu6.3               |
-| curl                   | 8.5.0-2ubuntu10.16           |
+| curl                   | 8.5.0-2ubuntu10.17           |
 | dbus                   | 1.14.10-4ubuntu4.2           |
 | dnsutils               | 1:9.18.39-0ubuntu0.24.04.9   |
-| dpkg                   | 1.22.6ubuntu6.6              |
-| dpkg-dev               | 1.22.6ubuntu6.6              |
+| dpkg                   | 1.22.6ubuntu6.7              |
+| dpkg-dev               | 1.22.6ubuntu6.7              |
 | fakeroot               | 1.33-1                       |
 | file                   | 1:5.45-3build1               |
 | findutils              | 4.9.0-5build1                |
@@ -98,12 +98,12 @@
 | pollinate              | 4.33-3.1ubuntu1.3            |
 | python-is-python3      | 3.11.4-1                     |
 | rpm                    | 4.18.2+dfsg-2.1build2        |
-| rsync                  | 3.2.8-0ubuntu0.24.04.1       |
+| rsync                  | 3.2.8-0ubuntu0.24.04.2       |
 | shellcheck             | 0.9.0-1                      |
 | sqlite3                | 3.45.1-1ubuntu2.12           |
 | ssh                    | 1:9.6p1-3ubuntu13.20         |
 | sshpass                | 1.09-1                       |
-| sudo                   | 1.9.15p5-3ubuntu5.24.04.4    |
+| sudo                   | 1.9.15p5-3ubuntu5.24.04.5    |
 | systemd-coredump       | 255.4-1ubuntu8.19            |
 | tar                    | 1.35+dfsg-3ubuntu0.5         |
 | telnet                 | 0.17+2.5-3ubuntu4.2          |
@@ -114,7 +114,7 @@
 | tzdata                 | 2026f-0ubuntu0.24.04.1       |
 | unzip                  | 6.0-28ubuntu4.1              |
 | upx                    | 4.2.2-3                      |
-| wget                   | 1.21.4-1ubuntu4.5            |
+| wget                   | 1.21.4-1ubuntu4.6            |
 | xvfb                   | 2:21.1.12-1ubuntu1.9         |
 | xz-utils               | 5.6.1+really5.4.5-1ubuntu0.4 |
 | zip                    | 3.0-13ubuntu0.3              |

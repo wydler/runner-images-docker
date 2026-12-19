@@ -37,6 +37,7 @@ Run the [Ubuntu 26.04 container publishing workflow](../../.github/workflows/ubu
 It builds and pushes an amd64 image, runs runtime validation, generates a software report, signs the image by digest, compares reports, creates and merges a report-update pull request,
 creates a GitHub release with the JSON report, and promotes the image to a stable tag.
 The metadata workflow derives the Ubuntu version from the selected OS and passes it to the Docker build.
+After promoting the stable tag, the shared publish workflow updates the Docker Hub repository description from [`docs/dockerhub-readme.md`](../../docs/dockerhub-readme.md).
 
 The release workflow commits the generated Markdown and JSON reports to its report-update branch. The test jobs skip pull requests from `releases/` branches, and merging the reports does not trigger the test workflow.
 
@@ -65,7 +66,7 @@ Configure these repository Actions secrets:
 | `GH_APP_COS_ID` | GitHub App client ID used by the Cosign key-generation workflow. |
 | `GH_APP_COS_PRIVATE_KEY` | Corresponding GitHub App private key. The App needs contents and pull-request write access, plus Actions read/write access for repository secrets and variables. |
 | `DOCKERHUB_USERNAME` | Docker Hub account used to push and clean up image tags. |
-| `DOCKERHUB_TOKEN` | Docker Hub access token with repository write access. |
+| `DOCKERHUB_TOKEN` | Docker Hub access token with read, write, and delete permissions for the repository; the publishing workflow also uses it to update the Docker Hub description. |
 | `COSIGN_PRIVATE_KEY` | Cosign private key matching the public key in the repository's `cosign.pub`. |
 | `COSIGN_PUBLIC_KEY` | Public key secret created by the Cosign key-generation workflow. |
 | `COSIGN_PASSWORD` | Password for the Cosign private key. |

@@ -39,6 +39,7 @@ cp "$script_dir/scripts/docs-gen/"*.psm1 "$stage_dir/"
 
 container_id="$(docker create --privileged \
     --env USER=root \
+    --env IMAGE_BUILD_TARGET=docker \
     --mount "type=bind,source=${stage_dir},target=/imagegeneration/SoftwareReport,readonly" \
     "$image_name" \
     bash -euo pipefail -c 'mkdir -p /tmp/software-report; pwsh -NoLogo -NoProfile -File /imagegeneration/SoftwareReport/Generate-SoftwareReport.ps1 -OutputDirectory /tmp/software-report')"

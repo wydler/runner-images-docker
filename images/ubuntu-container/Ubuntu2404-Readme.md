@@ -1,7 +1,7 @@
 # Ubuntu 24.04
 - OS Version: 24.04.5 LTS
 - Kernel Version: 6.8.0-155-generic
-- Image Version: 20261219.0010.1
+- Image Version: 20261227.0011.1
 - Systemd version: 255.4-1ubuntu8.19
 
 ## Installed Software
@@ -23,16 +23,16 @@
 - Swift 6.4.4
 
 ### Package Management
-- cpan 1.64
+- cpan 1.678
 - Helm 3.22.2
-- Homebrew 7.0.21
+- Homebrew 7.0.22
 - Miniconda 26.10.0
 - Npm 10.9.9
 - Pip 24.0
 - Pip3 24.0
 - Pipx 1.16.7
 - RubyGems 3.4.20
-- Vcpkg (build from commit 27c5bb0a51)
+- Vcpkg (build from commit d7d5eee261)
 - Yarn 1.22.22
 
 #### Environment variables
@@ -53,7 +53,7 @@ to accomplish this.
 - Ant 1.10.14
 - Gradle 9.9.4
 - Lerna 10.1.3
-- Maven 3.10.3
+- Maven 3.9.16
 
 ### Tools
 - Ansible 2.21.7
@@ -88,7 +88,7 @@ to accomplish this.
 - Packer 1.16.3
 - Parcel 2.16.4
 - Podman 4.9.3
-- Pulumi 3.281.0
+- Pulumi 3.283.0
 - Skopeo 1.13.3
 - Sphinx Open Source Search Server 2.2.11
 - yamllint 1.38.0
@@ -97,13 +97,13 @@ to accomplish this.
 - Ninja 1.13.2
 
 ### CLI Tools
-- AWS CLI 2.44.5
+- AWS CLI 2.44.8
 - AWS CLI Session Manager Plugin 1.2.936.0
-- AWS SAM CLI 1.175.0
+- AWS SAM CLI 1.176.0
 - Azure CLI 2.94.1
 - Azure CLI (azure-devops) 1.0.12
 - GitHub CLI 2.108.0
-- Google Cloud CLI 596.0.1
+- Google Cloud CLI 596.0.2
 
 ### Java
 | Version             | Environment Variable |
@@ -129,22 +129,22 @@ Both Xdebug and PCOV extensions are installed, but only Xdebug is enabled.
 - Stack 3.11.1
 
 ### Rust Tools
-- Cargo 1.100.1
-- Rust 1.100.1
-- Rustdoc 1.100.1
+- Cargo 1.101.0
+- Rust 1.101.0
+- Rustdoc 1.101.0
 - Rustup 1.29.4
 
 #### Packages
-- Rustfmt 1.11.0
+- Rustfmt 1.12.0
 
 ### Browsers and Drivers
 - Google Chrome 159.0.8154.112
 - ChromeDriver 159.0.8154.112
 - Chromium 159.0.8154.0
 - Microsoft Edge 159.0.4402.72
-- Microsoft Edge WebDriver 159.0.4402.70
+- Microsoft Edge WebDriver 159.0.4402.72
 - Selenium server 4.55.0
-- Mozilla Firefox 162.0.1
+- Mozilla Firefox 162.0.3
 - Geckodriver 0.37.1
 
 #### Environment variables
@@ -156,7 +156,7 @@ Both Xdebug and PCOV extensions are installed, but only Xdebug is enabled.
 | SELENIUM_JAR_PATH | /usr/share/java/selenium-server.jar   |
 
 ### .NET Tools
-- .NET Core SDK: 8.0.134, 8.0.206, 8.0.319, 8.0.428, 9.0.124, 9.0.205, 9.0.321, 10.0.116, 10.0.204, 10.0.303, 10.0.405, 11.0.101
+- .NET Core SDK: 8.0.134, 8.0.206, 8.0.319, 8.0.428, 10.0.116, 10.0.204, 10.0.303, 10.0.405, 11.0.101
 - nbgv 3.10.94+dea9a6c17c
 
 ### Databases
@@ -272,14 +272,14 @@ MySQL is not started automatically in the container.
 | haveged                | 1.9.14-1ubuntu2               |
 | iproute2               | 6.1.0-1ubuntu6.4              |
 | iputils-ping           | 3:20240117-1ubuntu0.1         |
-| jq                     | 1.7.1-3ubuntu0.24.04.3        |
+| jq                     | 1.7.1-3ubuntu0.24.04.4        |
 | libicu-dev             | 74.2-1ubuntu3.3               |
 | libnss3-tools          | 2:3.98-1ubuntu0.3             |
 | libsqlite3-dev         | 3.45.1-1ubuntu2.12            |
 | libssl-dev             | 3.0.13-0ubuntu3.18            |
 | libtool                | 2.4.7-7build1                 |
 | libyaml-dev            | 0.2.5-1build1                 |
-| locales                | 2.39-0ubuntu8.13              |
+| locales                | 2.39-0ubuntu8.14              |
 | lz4                    | 1.9.4-1build1.1               |
 | m4                     | 1.4.19-4build1                |
 | make                   | 4.3-4.1build2                 |

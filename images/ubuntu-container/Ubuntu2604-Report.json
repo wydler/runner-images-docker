@@ -15,7 +15,7 @@
     {
       "NodeType": "ToolVersionNode",
       "ToolName": "Image Version:",
-      "Version": "20261219.0009.1"
+      "Version": "20261227.0010.1"
     },
     {
       "NodeType": "ToolVersionNode",
@@ -97,6 +97,11 @@
             },
             {
               "NodeType": "ToolVersionNode",
+              "ToolName": "Julia",
+              "Version": "1.13.5"
+            },
+            {
+              "NodeType": "ToolVersionNode",
               "ToolName": "Kotlin",
               "Version": "2.5.0"
             },
@@ -134,7 +139,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "cpan",
-              "Version": "1.64"
+              "Version": "1.678"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -144,7 +149,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Homebrew",
-              "Version": "7.0.21"
+              "Version": "7.0.22"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -174,7 +179,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Vcpkg",
-              "Version": "(build from commit 27c5bb0a51)"
+              "Version": "(build from commit d7d5eee261)"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -220,7 +225,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Maven",
-              "Version": "3.9.15"
+              "Version": "3.9.16"
             }
           ]
         },
@@ -392,7 +397,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "AWS CLI",
-              "Version": "2.44.5"
+              "Version": "2.44.8"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -402,7 +407,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "AWS SAM CLI",
-              "Version": "1.175.0"
+              "Version": "1.176.0"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -422,7 +427,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Google Cloud CLI",
-              "Version": "596.0.1"
+              "Version": "596.0.2"
             }
           ]
         },
@@ -502,17 +507,17 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Cargo",
-              "Version": "1.100.1"
+              "Version": "1.101.0"
             },
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Rust",
-              "Version": "1.100.1"
+              "Version": "1.101.0"
             },
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Rustdoc",
-              "Version": "1.100.1"
+              "Version": "1.101.0"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -525,7 +530,7 @@
               "Children": {
                 "NodeType": "ToolVersionNode",
                 "ToolName": "Rustfmt",
-                "Version": "1.11.0"
+                "Version": "1.12.0"
               }
             }
           ]
@@ -567,7 +572,7 @@
             {
               "NodeType": "ToolVersionNode",
               "ToolName": "Mozilla Firefox",
-              "Version": "162.0.1"
+              "Version": "162.0.3"
             },
             {
               "NodeType": "ToolVersionNode",
@@ -602,9 +607,6 @@
                 "8.0.206",
                 "8.0.319",
                 "8.0.428",
-                "9.0.124",
-                "9.0.205",
-                "9.0.321",
                 "10.0.116",
                 "10.0.204",
                 "10.0.303",
@@ -871,7 +873,7 @@
               "libssl-dev|3.5.5-1ubuntu3.8",
               "libtool|2.5.4-9",
               "libyaml-dev|0.2.5-2build3",
-              "locales|2.43-2ubuntu2.8",
+              "locales|2.43-2ubuntu2.9",
               "lz4|1.10.0-8",
               "m4|1.4.21-1",
               "make|4.4.1-3",

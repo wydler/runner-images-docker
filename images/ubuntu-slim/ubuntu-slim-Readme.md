@@ -1,6 +1,6 @@
 # Ubuntu-Slim
 - OS Version: 24.04.5 LTS
-- Image Version: 20261219.0005.1
+- Image Version: 20261227.0006.1
 - Systemd version: 255.4-1ubuntu8.19
 
 ## Installed Software
@@ -16,7 +16,7 @@
 - Npm 11.21.3
 - Pip 24.0
 - Pip3 24.0
-- Pipx 1.21.8
+- Pipx 1.22.0
 
 ### Tools
 - AzCopy 10.34.4 - available by `azcopy` and `azcopy10` aliases
@@ -35,13 +35,13 @@
 - zstd 1.6.0
 
 ### CLI Tools
-- AWS CLI 2.44.5
+- AWS CLI 2.44.8
 - AWS CLI Session Manager Plugin 1.2.936.0
-- AWS SAM CLI 1.175.0
+- AWS SAM CLI 1.176.0
 - Azure CLI 2.94.1
 - Azure CLI (azure-devops) 1.0.12
 - GitHub CLI 2.108.0
-- Google Cloud CLI 596.0.1
+- Google Cloud CLI 596.0.2
 
 ### PowerShell Tools
 - PowerShell 7.6.10
@@ -75,13 +75,13 @@
 | haveged                | 1.9.14-1ubuntu2              |
 | iproute2               | 6.1.0-1ubuntu6.4             |
 | iputils-ping           | 3:20240117-1ubuntu0.1        |
-| jq                     | 1.7.1-3ubuntu0.24.04.3       |
+| jq                     | 1.7.1-3ubuntu0.24.04.4       |
 | libnss3-tools          | 2:3.98-1ubuntu0.3            |
 | libsqlite3-dev         | 3.45.1-1ubuntu2.12           |
 | libssl-dev             | 3.0.13-0ubuntu3.18           |
 | libtool                | 2.4.7-7build1                |
 | libyaml-dev            | 0.2.5-1build1                |
-| locales                | 2.39-0ubuntu8.13             |
+| locales                | 2.39-0ubuntu8.14             |
 | lz4                    | 1.9.4-1build1.1              |
 | lzma                   | 9.22-2.2                     |
 | make                   | 4.3-4.1build2                |
